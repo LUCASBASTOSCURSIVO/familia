@@ -32,7 +32,7 @@ KEYWORDS = ("PhotoData", "Thumbnails", "DCIM", "Photos.sqlite")
 MEDIA_EXT = {".jpg", ".jpeg", ".heic", ".heif", ".png", ".gif", ".tif", ".tiff",
              ".dng", ".webp", ".mov", ".mp4", ".m4v", ".3gp", ".avi"}
 VIDEO_EXT = {".mov", ".mp4", ".m4v", ".3gp", ".avi"}
-THUMB_RAW_EXT = {".ithmb"}  # thumbnail "tables" (old format), copied as-is
+THUMB_RAW_EXT = {".ithmb"}  # "tabelas" de miniaturas (formato antigo), copiadas como estão
 APPLE_EPOCH = dt.datetime(2001, 1, 1, tzinfo=dt.timezone.utc)
 
 
@@ -49,7 +49,7 @@ def fmt(d):
     return d.astimezone().strftime("%Y-%m-%d %H:%M:%S") if d else "-"
 
 
-# ---------------------------------------------------------------- step 1
+# ---------------------------------------------------------------- passo 1
 def find_latest_backup():
     if not os.path.isdir(BACKUP_ROOT):
         sys.exit(f"Pasta de backups não encontrada: {BACKUP_ROOT}\n"
@@ -95,9 +95,9 @@ def check_not_encrypted(path):
                  "'Criptografar backup local' desmarcado.")
 
 
-# ---------------------------------------------------------------- helpers
+# ---------------------------------------------------------------- auxiliares
 def copy_db_readonly(src, tmpdir, name):
-    """Copy a SQLite db (+ -wal/-shm) to tmpdir and open it there."""
+    """Copia um banco SQLite (+ -wal/-shm) para tmpdir; ele é aberto lá."""
     dst = os.path.join(tmpdir, name)
     shutil.copyfile(src, dst)
     return dst
@@ -108,7 +108,7 @@ def physical_path(backup, file_id):
 
 
 def manifest_mtime(blob):
-    """LastModified from the NSKeyedArchiver blob in the Files table."""
+    """LastModified do blob NSKeyedArchiver da tabela Files."""
     try:
         objs = plistlib.loads(blob)["$objects"]
         for o in objs:
@@ -121,13 +121,13 @@ def manifest_mtime(blob):
 
 def folder_key(rel):
     d = os.path.dirname(rel)
-    # Thumbnails/V2/DCIM/100APPLE/IMG_0001.HEIC/5005.JPG -> one folder per image; collapse it
+    # Thumbnails/V2/DCIM/100APPLE/IMG_0001.HEIC/5005.JPG -> uma pasta por imagem; agrupa numa só
     if "/Thumbnails/V2/" in rel:
         d = os.path.dirname(d)
     return d
 
 
-# ---------------------------------------------------------------- step 2
+# ---------------------------------------------------------------- passo 2
 def list_photo_files(backup, tmpdir):
     db = copy_db_readonly(os.path.join(backup, "Manifest.db"), tmpdir, "Manifest.db")
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -136,7 +136,7 @@ def list_photo_files(backup, tmpdir):
         f"SELECT fileID, domain, relativePath, flags, file FROM Files WHERE {where}",
         [f"%{k}%" for k in KEYWORDS]).fetchall()
     con.close()
-    files = [r for r in rows if r[3] == 1]  # flags 1 = file, 2 = dir, 4 = symlink
+    files = [r for r in rows if r[3] == 1]  # flags 1 = arquivo, 2 = pasta, 4 = link simbólico
 
     print(f"\n=== Manifest.db: {len(rows)} entradas ({len(files)} arquivos) com "
           f"{', '.join(KEYWORDS)} ===")
@@ -155,7 +155,7 @@ def list_photo_files(backup, tmpdir):
     return files
 
 
-# ---------------------------------------------------------------- step 3
+# ---------------------------------------------------------------- passo 3
 def query_trashed(backup, files, tmpdir):
     main = [r for r in files if r[2].endswith("PhotoData/Photos.sqlite")]
     if not main:
@@ -170,7 +170,7 @@ def query_trashed(backup, files, tmpdir):
         if fid and os.path.exists(physical_path(backup, fid)):
             shutil.copyfile(physical_path(backup, fid), db + suf)
 
-    con = sqlite3.connect(db)  # temporary copy; may apply the WAL to the copy
+    con = sqlite3.connect(db)  # cópia temporária; o WAL pode ser aplicado só nela
     tables = {t for (t,) in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     table = "ZASSET" if "ZASSET" in tables else "ZGENERICASSET"  # iOS <= 13
     cols = {c[1] for c in con.execute(f"PRAGMA table_info({table})")}
@@ -218,9 +218,9 @@ def query_trashed(backup, files, tmpdir):
     return assets, trashed
 
 
-# ---------------------------------------------------------------- step 4
+# ---------------------------------------------------------------- passo 4
 def asset_for(rel, assets):
-    """Map a relativePath (original or V2 thumbnail) to its ZASSET record."""
+    """Liga um relativePath (original ou miniatura V2) ao seu registro em ZASSET."""
     if rel in assets:
         return assets[rel], False
     marker = "Media/PhotoData/Thumbnails/V2/"
@@ -275,7 +275,7 @@ def copy_media(backup, files, assets, out, dry):
         dst_dir = os.path.join(out, sub)
         os.makedirs(dst_dir, exist_ok=True)
         dst = unique(os.path.join(dst_dir, name))
-        shutil.copy2(src, dst)  # only reads from the backup
+        shutil.copy2(src, dst)  # apenas lê do backup
         if when:
             t = when.timestamp()
             os.utime(dst, (t, t))
@@ -283,7 +283,7 @@ def copy_media(backup, files, assets, out, dry):
     return stats
 
 
-# ---------------------------------------------------------------- main
+# ---------------------------------------------------------------- principal
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
