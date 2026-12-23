@@ -17,11 +17,13 @@ Agenda de consultas com registo dos valores recebidos, em Google Apps Script. As
 
 As duas contas precisam de ver a agenda. Para marcar consultas, precisam também da permissão "Fazer alterações nos eventos".
 
-Depois de mudar o código: **Implantar > Gerenciar implantações > Editar > Nova versão** (o link continua o mesmo).
+Depois de mudar o código: executar `configurar` de novo (não apaga nada; cria colunas e abas novas) e **Implantar > Gerenciar implantações > Editar > Nova versão** (o link continua o mesmo).
 
 ## Como funciona
 
 - A página lê a agenda ao abrir, ao voltar para ela e a cada minuto.
 - Cada valor fica ligado ao evento: mudar a hora da consulta não perde o pagamento.
-- Anular um recebimento não apaga a linha; ela fica marcada na planilha.
+- Anular um recebimento não apaga a linha; ela fica marcada na planilha. A aba `Historico` guarda quem fez cada alteração.
+- Tratamentos pagos em partes são fichas sem evento na agenda (chave `trat:...`).
+- "Corrigir nome" muda só a ficha daquela consulta, não o Google Agenda.
 - `Consulta Nome - detalhe` aparece como nome e detalhe. Os totais por paciente juntam os nomes iguais.

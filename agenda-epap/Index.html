@@ -16,83 +16,116 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
-  padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;min-height:44px}
+button:disabled{opacity:.55}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
-h1,h2,p{margin:0}
+h1,h2,h3,p{margin:0}
 [hidden]{display:none!important}
-.larg{max-width:760px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
-header{background:var(--rosa);color:#fff;padding-block:calc(12px + env(safe-area-inset-top,0px)) 20px}
-header :focus-visible{outline-color:#fff}
-.mes{display:flex;align-items:center;justify-content:space-between}
-.mes h1{font-size:19px;font-weight:600}
-.mes button{width:44px;font-size:26px;line-height:1}
-.total{font-size:clamp(40px,12vw,54px);font-weight:700;line-height:1.05;margin-top:6px;font-variant-numeric:tabular-nums}
-.resumo{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:10px}
-.resumo b{font-variant-numeric:tabular-nums}
-.barra{display:flex;gap:8px;align-items:center;padding-top:14px}
-.barra input{flex:1}
-input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:8px 12px;font-size:16px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;padding-top:10px}
-.chips button,.formas label{border:1px solid var(--line);border-radius:22px;padding:0 15px;min-height:44px;display:inline-flex;align-items:center;font-size:15px}
-.chips button{padding:0 10px}
+.larg{max-width:1040px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+#topo{background:var(--rosa);color:#fff;padding-block:calc(10px + env(safe-area-inset-top,0px)) 18px}
+#topo :focus-visible{outline-color:#fff}
+.mes{display:flex;align-items:center;gap:2px}
+.mes h1{font-size:20px;font-weight:700;flex:1}
+.mes button{min-width:44px;font-size:26px;line-height:1}
+.mes .hj{font-size:15px;font-weight:600;border:1px solid #ffffff80;border-radius:22px;padding:0 14px}
+.heroi{display:grid;gap:18px;padding-top:8px}
+.total{font-size:clamp(42px,12vw,60px);font-weight:700;line-height:1.05}
+.meses{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.meses button{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:132px;padding:0;text-align:center;font-size:13px}
+.meses i{display:block;border-radius:6px 6px 0 0;background:#ffffff59;margin:3px 0 5px}
+.meses [aria-pressed=true] i{background:#fff}.meses [aria-pressed=true]{font-weight:700}
+.semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-top:8px}
+.semana button{border-radius:14px;padding:7px 0 8px;font-size:13px;line-height:1.25}
+.semana b{display:block;font-size:20px}
+.semana i{display:block;width:6px;height:6px;border-radius:50%;margin:4px auto 0;background:transparent}
+.semana .tem i{background:#ffffff80}.semana .pend i{background:#ffd98a}
+.semana [aria-pressed=true]{background:#fff;color:#8f1f49}
+.semana [aria-pressed=true].pend i{background:#b86a00}.semana [aria-pressed=true].tem:not(.pend) i{background:#c98aa3}
+.semana .hoje:not([aria-pressed=true]){box-shadow:inset 0 0 0 1.5px #ffffffa0}
+.barra{display:flex;gap:8px;align-items:center;padding-top:16px;flex-wrap:wrap}
+.barra input{flex:1 1 180px}
+#modos:not([hidden]){flex:1 0 140px}
+#busca:has(~#modos:not([hidden])){order:3;flex-basis:100%}
+input,select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:8px 12px;font-size:16px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;flex:1}
+.seg button,.seg label{flex:1;border-radius:9px;padding:0 6px;min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer;line-height:1.2}
+.seg [aria-pressed=true],.seg label:has(:checked){background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #2b142033}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+.chips button,.formas label{flex:none;border:1px solid var(--line);border-radius:22px;padding:0 13px;min-height:44px;display:inline-flex;align-items:center;font-size:15px;cursor:pointer}
 .chips [aria-pressed=true],.formas label:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.dia{font-size:16px;font-weight:700;padding:24px 0 4px}
+.dia{font-size:18px;font-weight:700;padding:24px 0 4px;line-height:1.25}
 .dia.hoje{color:var(--link)}
-.nota{color:var(--mut);padding:4px 0}
-.linha{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line)}
-.linha.duas{grid-template-columns:minmax(0,1fr) auto}
-.linha time{font-variant-numeric:tabular-nums;color:var(--mut)}
+.nota{color:var(--mut);padding:3px 0}
+.linha{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+.linha.duas{grid-template-columns:minmax(0,1fr) auto}.linha.av{grid-template-columns:44px minmax(0,1fr) auto}
+.linha time{color:var(--mut);line-height:1.2}.linha time small{font-size:13px}
 .linha strong{display:block;font-weight:600;overflow-wrap:anywhere}
 .linha small{display:block;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
-.et{font-size:14px;font-weight:600;border-radius:8px;padding:5px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ini{width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--link);font-weight:700;font-size:15px;display:grid;place-items:center}
+.agora{display:flex;align-items:center;gap:8px;color:var(--link);font-size:13px;font-weight:700;margin:-1px 0}
+.agora::after{content:"";flex:1;height:2px;background:currentColor}
+.et{font-size:14px;font-weight:600;border-radius:9px;padding:6px 10px;white-space:nowrap}
 .pago{background:var(--okf);color:var(--ok)}.falta{background:var(--faltaf);color:var(--falta)}
-.registar{color:var(--link);border:1px solid currentColor}.neutro{color:var(--mut)}
-.vazio{padding:48px 0;text-align:center;color:var(--mut)}
-.forma{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;font-variant-numeric:tabular-nums}
+.registar{background:var(--rosa);color:#fff}.neutro{color:var(--mut)}
+.vazio{padding:44px 0;text-align:center;color:var(--mut)}
+.numeros{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:16px}
+.numeros button,.numeros div{text-align:left;border-radius:16px;padding:14px 16px;background:var(--soft)}
+.numeros b{display:block;font-size:26px;line-height:1.15}
+.numeros .falta{background:var(--faltaf)}
+.colunas{display:grid;gap:0 48px}
+.forma{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
 .forma i{display:block;height:14px;border-radius:4px;background:var(--rosa)}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
-nav div{display:grid;grid-template-columns:repeat(3,1fr)}
-nav button{min-height:60px;font-weight:600;color:var(--mut);border-top:3px solid transparent}
-nav [aria-current=page]{color:var(--link);border-color:var(--link)}
-.cheio{background:var(--rosa);color:#fff;border-radius:10px;font-weight:700;padding:0 18px;min-height:46px}
-.cheio:disabled{opacity:.6}
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:20px 20px 0 0;overflow-y:auto}
-@media(min-width:600px){dialog{margin:auto;border-radius:20px}}
+nav div{display:grid;grid-template-columns:repeat(4,1fr);padding-inline:6px!important}
+nav button{min-height:64px;font-weight:600;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current=page]{color:var(--link)}
+.cheio{background:var(--rosa);color:#fff;border-radius:12px;font-weight:700;padding:0 18px;min-height:48px}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:22px 22px 0 0;overflow-y:auto}
 dialog::backdrop{background:#1a0a12a8}
 .folha{padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px))}
-.folha header{all:unset;display:flex;justify-content:space-between;gap:12px;align-items:start}
-.folha h2{font-size:23px;line-height:1.2;overflow-wrap:anywhere}
-.folha label.c{display:block;font-size:15px;font-weight:600;margin-top:14px}
-.folha label.c>*{margin-top:4px;font-weight:400}
+.cab{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.cab h2{font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+label.c{display:block;font-size:15px;font-weight:600;margin-top:14px}
+label.c>*{margin-top:4px;font-weight:400}
+.grande{font-size:30px;font-weight:700!important;min-height:62px}
 .par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.formas{border:0;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.formas legend{font-size:15px;font-weight:600;padding:0 0 6px}
-.formas input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px}
-.formas label:has(:focus-visible){outline:3px solid var(--link);outline-offset:2px}
-.folha .cheio{width:100%;margin-top:18px}
-.extra{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:6px}
-.txt{color:var(--link);font-weight:600;padding:0}
+fieldset{border:0;padding:0;margin:14px 0 0}
+.formas{display:flex;flex-wrap:wrap;gap:8px}
+legend{font-size:15px;font-weight:600;padding:0 0 6px}
+fieldset input[type=radio]{position:absolute;opacity:0;width:1px;min-height:1px;height:1px}
+fieldset label:has(:focus-visible){outline:3px solid var(--link);outline-offset:2px}
+.folha .cheio{width:100%;margin-top:18px;min-height:54px;font-size:17px}
+.extra{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
+.txt{color:var(--link);font-weight:600;padding:0;display:inline-flex;align-items:center;min-height:44px}
 .erro{color:var(--link);font-weight:600;margin-top:12px}
-#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 16px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+.erro:empty{display:none}
+#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 16px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 #aviso button{font-weight:700;text-decoration:underline}
+@media(min-width:700px){dialog{margin:auto;border-radius:22px}.heroi{grid-template-columns:1fr 1.3fr;align-items:end}.numeros{grid-template-columns:repeat(4,1fr)}.colunas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<header><div class="larg">
-  <div class="mes"><button id="ant" aria-label="Mês anterior">‹</button><h1 id="mes"></h1><button id="seg" aria-label="Mês seguinte">›</button></div>
-  <p>Recebido no mês</p>
-  <p class="total" id="total">–</p>
-  <div class="resumo"><span>Falta receber <b id="emfalta">–</b></span><span>Por registar <b id="porreg">–</b></span></div>
+<header id="topo"><div class="larg">
+  <div class="mes"><h1 id="mes"></h1><button id="hj" class="hj">Hoje</button><button id="ant">‹</button><button id="seg">›</button></div>
+  <div id="faixa"></div>
 </div></header>
-<main class="larg">
-  <div class="barra"><input id="busca" type="search" placeholder="Procurar paciente" aria-label="Procurar paciente"><button class="cheio" id="nova">Marcar</button></div>
+<main class="larg" id="corpo">
+  <div class="barra" id="barra">
+    <input id="busca" type="search" placeholder="Procurar paciente" aria-label="Procurar paciente">
+    <div class="seg" id="modos"><button data-modo="dia">Dia</button><button data-modo="mes">Mês</button></div>
+    <button class="cheio" id="nova">Marcar</button>
+  </div>
   <div class="chips" id="chips"></div>
-  <div id="lista" aria-live="polite"><p class="vazio">A carregar a agenda…</p></div>
+  <div id="lista"><p class="vazio">A carregar a agenda…</p></div>
 </main>
 <nav aria-label="Secções"><div class="larg">
-  <button data-aba="agenda">Agenda</button><button data-aba="recebidos">Recebidos</button><button data-aba="pacientes">Pacientes</button>
+  <button data-aba="resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-6"/></svg>Resumo</button>
+  <button data-aba="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500v4M16 3.500v4"/></svg>Agenda</button>
+  <button data-aba="pacientes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg>Pacientes</button>
+  <button data-aba="recebidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.500h18v11H3z"/><circle cx="12" cy="12" r="2.500"/></svg>Recebidos</button>
 </div></nav>
 <dialog id="dlg" aria-labelledby="dlgt"><div class="folha" id="folha"></div></dialog>
 <div id="aviso" role="status" hidden></div>
@@ -100,7 +133,7 @@ dialog::backdrop{background:#1a0a12a8}
 {
 const FUSO = 'Europe/Lisbon';
 const FORMAS = ['MB WAY', 'Dinheiro', 'Multibanco', 'Transferência', 'Cartão', 'Outro'];
-const FILTROS = [['todas', 'Todas'], ['registar', 'Por registar'], ['falta', 'Falta receber'], ['pago', 'Pagas'], ['ocultas', 'Ocultas']];
+const FILTROS = [['todas', 'Todas'], ['registar', 'Por registar'], ['falta', 'Falta receber'], ['pago', 'Pagas'], ['faltou', 'Faltas'], ['ocultas', 'Ocultas']];
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const hoje = () => new Date().toLocaleDateString('sv-SE', { timeZone: FUSO });
@@ -108,13 +141,22 @@ const horaAgora = () => new Date().toLocaleTimeString('pt-PT', { timeZone: FUSO,
 const cent = v => Math.round(Number(v || 0) * 100);
 const euros = c => (c / 100).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
 const campo = c => (c / 100).toFixed(2).replace('.', ',').replace(',00', '');
-const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-const fmtDia = (d, o) => new Date(d + 'T12:00:00Z').toLocaleDateString('pt-PT', { timeZone: 'UTC', ...o });
+const simples = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const fmt = (d, o) => new Date(d + 'T12:00:00Z').toLocaleDateString('pt-PT', { timeZone: 'UTC', ...o });
+const curto = d => fmt(d, { day: 'numeric', month: 'short' });
 const maiuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
+const mais = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const segunda = d => mais(d, -((new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7));
+const maisMes = (m, n) => { const [a, b] = m.split('-').map(Number); return new Date(Date.UTC(a, b - 1 + n, 1)).toISOString().slice(0, 7); };
+const soma = (l, f) => l.reduce((s, x) => s + f(x), 0);
+const quem = e => String(e).split('@')[0];
+const iniciais = n => { const p = n.split(' ').filter(x => /^\p{L}/u.test(x)); return ((p[0] || '?')[0] + (p.length > 1 ? p.at(-1)[0] : '')).toUpperCase(); };
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 
-let mes = hoje().slice(0, 7), aba = 'agenda', filtro = 'todas';
-let eventos = null, valores = { consultas: [], pagamentos: [], planilha: '' };
-let pedido = 0, versao = 0, irHoje = true, aberta = null, tempoAviso;
+let dia = hoje(), aba = 'resumo', modo = 'dia', filtro = 'todas';
+let eventos = null, valores = { consultas: [], pagamentos: [], historico: [], planilha: '' };
+let pedido = 0, versao = 0, aberta = null, tempoAviso, focar = false;
+const mes = () => dia.slice(0, 7);
 
 const servidor = (nome, ...args) => new Promise((ok, mal) =>
   google.script.run.withSuccessHandler(r => ok(JSON.parse(r))).withFailureHandler(mal)[nome](...args));
@@ -123,152 +165,248 @@ const servidor = (nome, ...args) => new Promise((ok, mal) =>
 function separar(titulo) {
   const t = titulo.replace(/^\s*consultas?\s+/i, '').trim();
   const m = t.match(/^(.+?)(?:\s+-\s*|\s*-\s+)(.+)$/);
-  const nome = (m ? m[1] : t) || 'Sem nome';
-  const nomeBonito = nome.split(/\s+/).map((p, i) => i && /^(d[aeo]s?|e)$/i.test(p) ? p.toLowerCase() : maiuscula(p)).join(' ');
-  return { nome: nomeBonito, detalhe: m ? m[2] : '' };
+  const nome = ((m ? m[1] : t) || 'Sem nome').split(/\s+/).map((p, i) => i && /^(d[aeo]s?|e)$/i.test(p) ? p.toLowerCase() : maiuscula(p)).join(' ');
+  return { nome, detalhe: m ? m[2] : '' };
 }
+const ficha = chave => valores.consultas.find(x => x.chave === chave);
+const pacienteDe = p => (ficha(p.chave) || p).paciente;
 
 function situacao(e) {
-  const c = valores.consultas.find(x => x.chave === e.chave);
+  const c = ficha(e.chave);
   const pags = valores.pagamentos.filter(p => p.chave === e.chave);
-  const pago = pags.reduce((s, p) => s + cent(p.valor), 0);
+  const pago = soma(pags, p => cent(p.valor));
   const valor = c && c.valor !== '' ? cent(c.valor) : null;
   const estado = c ? c.estado : '';
   let tipo = 'futura';
   if (estado === 'ignorar') tipo = 'ocultas';
-  else if (estado === 'isento') tipo = 'isento';
+  else if (estado) tipo = estado;
   else if (valor !== null && pago < valor) tipo = 'falta';
   else if (pago > 0 || valor !== null) tipo = 'pago';
-  else if (e.data + e.hora <= hoje() + horaAgora()) tipo = 'registar';
-  return { valor, pago, pags, estado, tipo, falta: valor === null ? 0 : Math.max(0, valor - pago) };
+  else if (e.hora && e.data + e.hora <= hoje() + horaAgora()) tipo = 'registar';
+  return { valor, pago, pags, estado, tipo, falta: tipo === 'falta' ? valor - pago : 0 };
 }
-
 const etiqueta = s => ({
   pago: '<span class="et pago">' + euros(s.pago) + '</span>',
   falta: '<span class="et falta">Falta ' + euros(s.falta) + '</span>',
   registar: '<span class="et registar">Registar</span>',
   isento: '<span class="et neutro">Sem cobrança</span>',
+  faltou: '<span class="et neutro">Faltou</span>',
   ocultas: '<span class="et neutro">Oculta</span>', futura: ''
 })[s.tipo];
 
+/* Consultas carregadas; o nome corrigido na ficha vale mais que o da agenda. */
+const consultas = () => (eventos || []).filter(e => e.hora).map(e => {
+  const p = separar(e.titulo), c = ficha(e.chave);
+  return { ...e, ...p, nome: c ? c.paciente : p.nome, s: situacao(e) };
+});
+/* Fichas com valor (consultas de outros meses e tratamentos). */
+const daFicha = c => ({ chave: c.chave, nome: c.paciente, detalhe: c.descricao || '', data: c.data, hora: '', fim: '', local: '', titulo: c.paciente, s: situacao(c) });
+const achar = chave => consultas().find(e => e.chave === chave) || (ficha(chave) ? daFicha(ficha(chave)) : null);
+
 function render() {
-  $('mes').textContent = maiuscula(fmtDia(mes + '-15', { month: 'long', year: 'numeric' }));
-  const consultas = (eventos || []).filter(e => e.hora).map(e => ({ ...e, ...separar(e.titulo), s: situacao(e) }));
-  const doMes = valores.pagamentos.filter(p => p.data.startsWith(mes));
-  $('total').textContent = eventos ? euros(doMes.reduce((s, p) => s + cent(p.valor), 0)) : '–';
-  $('emfalta').textContent = eventos ? euros(consultas.reduce((s, e) => s + (e.s.tipo === 'falta' ? e.s.falta : 0), 0)) : '–';
-  $('porreg').textContent = eventos ? consultas.filter(e => e.s.tipo === 'registar').length : '–';
+  const cs = consultas(), doMes = cs.filter(e => e.data.startsWith(mes()));
+  const agenda = aba === 'agenda', semana = agenda && modo === 'dia';
+  $('mes').textContent = aba === 'pacientes' ? 'Pacientes' : maiuscula(fmt(mes() + '-15', { month: 'long', year: 'numeric' }));
+  for (const [id, t] of [['ant', 'anterior'], ['seg', 'seguinte']]) {
+    $(id).hidden = aba === 'pacientes';
+    $(id).setAttribute('aria-label', (semana ? 'Semana ' : 'Mês ') + t);
+  }
+  $('hj').hidden = aba === 'pacientes' || (semana ? dia === hoje() : mes() === hoje().slice(0, 7));
+  $('faixa').innerHTML = aba === 'resumo' ? heroi() : semana ? faixaSemana(cs) : '';
   document.querySelectorAll('nav button').forEach(b => b.dataset.aba === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('chips').hidden = aba !== 'agenda';
-  $('chips').innerHTML = FILTROS.filter(f => f[0] !== 'ocultas' || filtro === 'ocultas' || consultas.some(e => e.s.tipo === 'ocultas'))
+  $('barra').hidden = aba === 'resumo';
+  $('busca').hidden = semana;
+  $('modos').hidden = !agenda;
+  $('nova').hidden = !agenda;
+  $('modos').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === modo));
+  $('chips').hidden = !agenda || semana;
+  $('chips').innerHTML = FILTROS.filter(f => !['ocultas', 'faltou'].includes(f[0]) || filtro === f[0] || doMes.some(e => e.s.tipo === f[0]))
     .map(f => '<button data-filtro="' + f[0] + '" aria-pressed="' + (filtro === f[0]) + '">' + f[1] + '</button>').join('');
   if (!eventos) return;
   const q = simples($('busca').value);
-  $('lista').innerHTML = aba === 'agenda' ? vistaAgenda(consultas, q) : aba === 'recebidos' ? vistaRecebidos(doMes, q) : vistaPacientes(consultas, q);
-  if (irHoje && aba === 'agenda') {
-    irHoje = false;
-    const h = document.querySelector('.dia.hoje');
-    if (h) h.scrollIntoView({ block: 'start' });
-  }
+  $('lista').innerHTML = aba === 'resumo' ? vistaResumo(doMes) : aba === 'pacientes' ? vistaPacientes(q) :
+    aba === 'recebidos' ? vistaRecebidos(q) : semana ? vistaDia(cs) : vistaMes(doMes, q);
+  if (focar) { focar = false; const h = document.querySelector('.dia.hoje'); if (h && modo === 'mes') h.scrollIntoView(); }
 }
 
-function vistaAgenda(consultas, q) {
-  const visiveis = consultas.filter(e => (filtro === 'todas' ? e.s.tipo !== 'ocultas' : e.s.tipo === filtro) && simples(e.titulo).includes(q));
-  const notas = filtro === 'todas' && !q ? eventos.filter(e => !e.hora) : [];
-  const dias = [...new Set([...visiveis, ...notas].map(e => e.data))].sort();
+/* ---------- Resumo ---------- */
+const recebidoEm = m => soma(valores.pagamentos.filter(p => p.data.startsWith(m)), p => cent(p.valor));
+function heroi() {
+  const fim = mes() > maisMes(hoje().slice(0, 7), -6) && mes() <= hoje().slice(0, 7) ? hoje().slice(0, 7) : mes();
+  const ms = [-5, -4, -3, -2, -1, 0].map(n => maisMes(fim, n)).map(m => [m, recebidoEm(m)]);
+  const max = Math.max(1, ...ms.map(x => x[1]));
+  return '<div class="heroi"><div><p>Recebido no mês</p><p class="total">' + (eventos ? euros(recebidoEm(mes())) : '–') + '</p></div><div class="meses">' +
+    ms.map(x => '<button data-mes="' + x[0] + '" aria-pressed="' + (x[0] === mes()) + '" aria-label="' + esc(fmt(x[0] + '-15', { month: 'long' }) + ', ' + euros(x[1])) + '"><span>' +
+      (x[1] ? Math.round(x[1] / 100).toLocaleString('pt-PT') : '') + '</span><i style="height:' + Math.max(3, Math.round(x[1] / max * 84)) + 'px"></i>' + esc(fmt(x[0] + '-15', { month: 'short' }).replace('.', '')) + '</button>').join('') + '</div></div>';
+}
+function vistaResumo(cs) {
+  const ps = pacientes(), devem = ps.filter(p => p.falta).sort((a, b) => b.falta - a.falta);
+  const reg = cs.filter(e => e.s.tipo === 'registar').sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
+  const deHoje = soma(valores.pagamentos.filter(p => p.data === hoje()), p => cent(p.valor));
+  const feitas = cs.filter(e => !['ocultas', 'faltou'].includes(e.s.tipo)).length;
+  return '<div class="numeros"><div>Recebido hoje<b>' + euros(deHoje) + '</b></div><div class="falta">Falta receber<b>' + euros(soma(devem, p => p.falta)) + '</b></div>' +
+    '<button data-ir="registar">Por registar<b>' + reg.length + '</b></button><button data-ir="todas">Consultas no mês<b>' + feitas + '</b></button></div>' +
+    '<div class="colunas"><section><h2 class="dia">Por registar</h2>' + (reg.length ? reg.slice(0, 5).map(e => linhaConsulta(e, true)).join('') +
+      (reg.length > 5 ? '<button class="txt" data-ir="registar">Ver as ' + reg.length + '</button>' : '') : '<p class="nota">Tudo em dia neste mês.</p>') + '</section>' +
+    '<section><h2 class="dia">Quem falta pagar</h2>' + (devem.length ? devem.slice(0, 5).map(linhaPaciente).join('') +
+      (devem.length > 5 ? '<button class="txt" data-aba="pacientes">Ver todos os pacientes</button>' : '') : '<p class="nota">Ninguém tem valores em falta.</p>') + '</section></div>' +
+    '<h2 class="dia">Últimos registos</h2>' + (valores.historico.length ? valores.historico.slice(0, 6).map(h =>
+      '<div class="linha duas"><span><strong>' + esc(h.acao + ': ' + h.paciente) + '</strong><small>' + esc(h.detalhe) + '</small></span><small style="text-align:right">' + esc(quem(h.por)) + '<br>' + esc(curto(h.em.slice(0, 10)) + ' ' + h.em.slice(11)) + '</small></div>').join('') : '<p class="nota">Ainda nenhum.</p>');
+}
+
+/* ---------- Agenda ---------- */
+function faixaSemana(cs) {
+  const s = segunda(dia);
+  return '<div class="semana">' + [0, 1, 2, 3, 4, 5, 6].map(n => {
+    const d = mais(s, n), l = cs.filter(e => e.data === d && e.s.tipo !== 'ocultas'), pend = l.some(e => e.s.tipo === 'registar');
+    return '<button data-dia="' + d + '" aria-pressed="' + (d === dia) + '" class="' + (l.length ? 'tem ' : '') + (pend ? 'pend ' : '') + (d === hoje() ? 'hoje' : '') + '" aria-label="' +
+      esc(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + plural(l.length, 'consulta', 'consultas') + (pend ? ', há valores por registar' : '')) + '">' + esc(fmt(d, { weekday: 'short' }).slice(0, 3)) + '<b>' + Number(d.slice(8)) + '</b><i></i></button>';
+  }).join('') + '</div>';
+}
+const linhaConsulta = (e, comDia) => '<button class="linha" data-chave="' + esc(e.chave) + '"><time>' + esc(e.hora) + '<small>' + esc(comDia ? curto(e.data) : e.fim) + '</small></time><span><strong>' + esc(e.nome) + '</strong>' +
+  (e.detalhe ? '<small>' + esc(e.detalhe) + '</small>' : '') + '</span>' + etiqueta(e.s) + '</button>';
+const notaDia = n => '<p class="nota">' + esc(n.titulo) + ' (dia todo)</p>';
+const porHora = (a, b) => a.hora.localeCompare(b.hora);
+
+function vistaDia(cs) {
+  const l = cs.filter(e => e.data === dia && e.s.tipo !== 'ocultas').sort(porHora);
+  const reg = l.filter(e => e.s.tipo === 'registar').length, rec = soma(l, e => e.s.pago);
+  let html = '<h2 class="dia">' + esc(dia === hoje() ? 'Hoje, ' + fmt(dia, { weekday: 'long', day: 'numeric' }) : maiuscula(fmt(dia, { weekday: 'long', day: 'numeric', month: 'long' }))) + '</h2>' +
+    '<p class="nota">' + [plural(l.length, 'consulta', 'consultas'), rec && euros(rec) + ' recebidos', reg && reg + ' por registar'].filter(Boolean).join(' · ') + '</p>' + eventos.filter(e => !e.hora && e.data === dia).map(notaDia).join('');
+  if (!l.length) return html + '<p class="vazio">Dia livre.</p>';
+  let marcado = dia !== hoje();
+  const agora = '<div class="agora">' + horaAgora() + '</div>';
+  l.forEach(e => { if (!marcado && e.hora > horaAgora()) { html += agora; marcado = true; } html += linhaConsulta(e); });
+  return html + (marcado ? '' : agora);
+}
+function vistaMes(cs, q) {
+  const v = cs.filter(e => (filtro === 'todas' ? e.s.tipo !== 'ocultas' : e.s.tipo === filtro) && simples(e.nome + ' ' + e.detalhe).includes(q));
+  const notas = filtro === 'todas' && !q ? eventos.filter(e => !e.hora && e.data.startsWith(mes())) : [];
+  const dias = [...new Set([...v, ...notas].map(e => e.data))].sort();
   if (!dias.length) return '<p class="vazio">Nenhuma consulta para mostrar.</p>';
-  return dias.map(d => '<h2 class="dia' + (d === hoje() ? ' hoje' : '') + '">' + (d === hoje() ? 'Hoje, ' : '') + esc(maiusculaSe(d !== hoje(), fmtDia(d, { weekday: 'long', day: 'numeric', month: 'long' }))) + '</h2>' +
-    notas.filter(n => n.data === d).map(n => '<p class="nota">' + esc(n.titulo) + ' (dia todo)</p>').join('') +
-    visiveis.filter(e => e.data === d).sort((a, b) => a.hora.localeCompare(b.hora)).map(e =>
-      '<button class="linha" data-chave="' + esc(e.chave) + '"><time>' + esc(e.hora) + '</time><span><strong>' + esc(e.nome) + '</strong>' +
-      (e.detalhe ? '<small>' + esc(e.detalhe) + '</small>' : '') + '</span>' + etiqueta(e.s) + '</button>').join('')).join('');
+  return dias.map(d => '<h2 class="dia' + (d === hoje() ? ' hoje' : '') + '">' + esc(d === hoje() ? 'Hoje, ' + fmt(d, { weekday: 'long', day: 'numeric' }) : maiuscula(fmt(d, { weekday: 'long', day: 'numeric' }))) + '</h2>' +
+    notas.filter(n => n.data === d).map(notaDia).join('') + v.filter(e => e.data === d).sort(porHora).map(e => linhaConsulta(e)).join('')).join('');
 }
-const maiusculaSe = (sim, t) => sim ? maiuscula(t) : t;
 
-function vistaRecebidos(doMes, q) {
-  const l = doMes.filter(p => simples(p.paciente).includes(q)).sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em));
-  if (!l.length) return '<p class="vazio">Nenhum valor recebido neste mês.</p>' + ligacao();
-  const porForma = FORMAS.map(f => [f, l.filter(p => p.forma === f).reduce((s, p) => s + cent(p.valor), 0)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-  return '<h2 class="dia">Por forma de pagamento</h2>' +
-    porForma.map(x => '<div class="forma"><span>' + x[0] + '</span><i style="width:' + Math.max(2, x[1] / porForma[0][1] * 100) + '%"></i><b>' + euros(x[1]) + '</b></div>').join('') +
-    '<h2 class="dia">Recebimentos</h2>' +
-    l.map(p => '<div class="linha duas"><span><strong>' + esc(p.paciente) + '</strong><small>' + esc([fmtDia(p.data, { day: 'numeric', month: 'short' }), p.forma, p.nota].filter(Boolean).join(', ')) +
-      '</small></span><span class="et pago">' + euros(cent(p.valor)) + '</span></div>').join('') + ligacao();
-}
-const ligacao = () => /^https:/.test(valores.planilha) ? '<p style="padding:18px 0"><a class="txt" target="_blank" rel="noopener" href="' + esc(valores.planilha) + '">Abrir a planilha com todos os valores</a></p>' : '';
-
-/* Junta a agenda do mês com tudo o que já foi registado, em qualquer mês. */
-function listaPacientes(consultas) {
+/* ---------- Pacientes e recebidos ---------- */
+/* Junta a agenda carregada com tudo o que já foi registado, em qualquer mês. */
+function pacientes() {
   const m = new Map();
-  const de = nome => { const k = simples(nome); if (!m.has(k)) m.set(k, { k, nome, pago: 0, falta: 0, pags: [], chaves: new Set() }); return m.get(k); };
-  consultas.filter(e => e.s.tipo !== 'ocultas').forEach(e => de(e.nome).chaves.add(e.chave));
-  valores.consultas.filter(c => c.estado !== 'ignorar').forEach(c => {
-    const p = de(c.paciente); p.chaves.add(c.chave);
-    if (c.estado === '') p.falta += situacao({ chave: c.chave, data: c.data, hora: '' }).falta;
+  const de = nome => { const k = simples(nome); if (!m.has(k)) m.set(k, { k, nome, pago: 0, falta: 0, faltas: 0, tel: '', pags: [], itens: new Map() }); return m.get(k); };
+  const por = e => { const p = de(e.nome); if (!p.itens.has(e.chave)) { p.itens.set(e.chave, e); p.falta += e.s.falta; if (e.s.tipo === 'faltou') p.faltas++; } return p; };
+  consultas().filter(e => e.s.tipo !== 'ocultas').forEach(e => {
+    const p = por(e), t = e.titulo.replace(/[\s.]/g, '').match(/(?<!\d)(?:\+?351)?(9\d{8})(?!\d)/);
+    if (t) p.tel = t[1];
   });
-  valores.pagamentos.forEach(x => { const p = de(x.paciente); p.pago += cent(x.valor); p.pags.push(x); });
+  valores.consultas.filter(c => c.estado !== 'ignorar').forEach(c => por(daFicha(c)));
+  valores.pagamentos.forEach(x => { const p = de(pacienteDe(x)); p.pago += cent(x.valor); p.pags.push(x); });
   return [...m.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
 }
-function vistaPacientes(consultas, q) {
-  const l = listaPacientes(consultas).filter(p => p.k.includes(q));
-  if (!l.length) return '<p class="vazio">Nenhum paciente encontrado.</p>';
-  return '<p class="nota" style="padding-top:14px">Totais de sempre, com os pacientes deste mês e todos os que já têm valores.</p>' + l.map(p =>
-    '<button class="linha duas" data-paciente="' + esc(p.k) + '"><span><strong>' + esc(p.nome) + '</strong><small>Recebido ' + euros(p.pago) + '</small></span>' +
-    (p.falta ? '<span class="et falta">Falta ' + euros(p.falta) + '</span>' : '') + '</button>').join('');
+const linhaPaciente = p => '<button class="linha av" data-paciente="' + esc(p.k) + '"><span class="ini" aria-hidden="true">' + esc(iniciais(p.nome)) + '</span><span><strong>' + esc(p.nome) + '</strong><small>' +
+  (p.pago ? 'Recebido ' + euros(p.pago) : 'Sem recebimentos') + '</small></span>' + (p.falta ? '<span class="et falta">Falta ' + euros(p.falta) + '</span>' : '') + '</button>';
+function vistaPacientes(q) {
+  const l = pacientes().filter(p => p.k.includes(q));
+  return l.length ? '<p class="nota" style="padding-top:12px">' + plural(l.length, 'paciente', 'pacientes') + ', com os totais de sempre</p>' + l.map(linhaPaciente).join('') : '<p class="vazio">Nenhum paciente encontrado.</p>';
+}
+const linhaPag = (p, nome) => '<button class="linha duas" data-pag="' + esc(p.id) + '"><span><strong>' + (nome ? esc(pacienteDe(p)) : euros(cent(p.valor))) + '</strong><small>' +
+  esc([curto(p.data), p.forma, p.nota, 'por ' + quem(p.por)].filter(Boolean).join(' · ')) + '</small></span>' + (nome ? '<span class="et pago">' + euros(cent(p.valor)) + '</span>' : '<span class="txt">Corrigir</span>') + '</button>';
+const recentes = l => l.slice().sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em));
+function vistaRecebidos(q) {
+  const l = recentes(valores.pagamentos.filter(p => p.data.startsWith(mes()) && simples(pacienteDe(p)).includes(q)));
+  const lig = /^https:/.test(valores.planilha) ? '<p style="padding:14px 0"><a class="txt" target="_blank" rel="noopener" href="' + esc(valores.planilha) + '">Abrir a planilha com todos os valores</a></p>' : '';
+  if (!l.length) return '<p class="vazio">Nenhum valor recebido para mostrar.</p>' + lig;
+  const f = FORMAS.map(f => [f, soma(l.filter(p => p.forma === f), p => cent(p.valor))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  return '<div class="colunas"><section><h2 class="dia">Total ' + euros(soma(l, p => cent(p.valor))) + '</h2>' +
+    f.map(x => '<div class="forma"><span>' + x[0] + '</span><i style="width:' + Math.max(2, x[1] / f[0][1] * 100) + '%"></i><b>' + euros(x[1]) + '</b></div>').join('') + lig +
+    '</section><section><h2 class="dia">' + plural(l.length, 'recebimento', 'recebimentos') + '</h2>' + l.map(p => linhaPag(p, true)).join('') + '</section></div>';
 }
 
 /* ---------- Folhas ---------- */
-const topo = (t, sub) => '<header><div><h2 id="dlgt">' + esc(t) + '</h2><p class="nota">' + esc(sub) + '</p></div><button class="txt" data-fechar>Fechar</button></header>';
-const linhaPag = p => '<div class="linha duas"><span><strong>' + euros(cent(p.valor)) + '</strong><small>' + esc([fmtDia(p.data, { day: 'numeric', month: 'short', year: 'numeric' }), p.forma, p.nota].filter(Boolean).join(', ')) +
-  '</small></span><button class="txt" data-anular="' + esc(p.id) + '">Anular</button></div>';
+const topo = (t, sub) => '<div class="cab"><div><h2 id="dlgt">' + esc(t) + '</h2><p class="nota">' + esc(sub) + '</p></div><button class="txt" data-fechar>Fechar</button></div>';
+const erroP = '<p class="erro" id="ferro" role="alert"></p>';
+const mostrar = () => { if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; };
+const formas = f => '<fieldset><legend>Forma de pagamento</legend><div class="formas">' + FORMAS.map(x => '<label><input type="radio" name="forma" value="' + x + '"' + (x === f ? ' checked' : '') + '>' + x + '</label>').join('') + '</div></fieldset>';
+const dataNota = (d, n) => '<div class="par"><label class="c">Data<input id="fdata" type="date" value="' + esc(d) + '"></label><label class="c">Nota<input id="fnota" maxlength="300" placeholder="Opcional" value="' + esc(n) + '"></label></div>';
 
-function abrirConsulta(chave) {
-  const e = eventos.find(x => x.chave === chave);
-  if (!e) return;
-  const { nome, detalhe } = separar(e.titulo), s = situacao(e);
-  // Sugere o último valor cobrado a este paciente.
-  const antes = valores.consultas.filter(c => simples(c.paciente) === simples(nome) && c.valor !== '' && c.chave !== chave).sort((a, b) => b.data.localeCompare(a.data))[0];
-  const valor = s.valor !== null ? s.valor : antes && !s.pago ? cent(antes.valor) : null;
-  aberta = { chave, paciente: nome, data: e.data, id: crypto.randomUUID(), s };
-  $('folha').innerHTML = topo(nome, [fmtDia(e.data, { day: 'numeric', month: 'long' }) + ', ' + e.hora + '–' + e.fim, detalhe, e.local.split('\n')[0]].filter(Boolean).join(' · ')) +
-    (s.pags.length ? '<div>' + s.pags.map(linhaPag).join('') + '</div>' : '') +
-    '<form id="fv" novalidate><div class="par"><label class="c">Valor da consulta (€)<input id="fvalor" inputmode="decimal" autocomplete="off" value="' + (valor === null ? '' : campo(valor)) + '"></label>' +
-    '<label class="c">Recebido agora (€)<input id="frec" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>' +
-    '<button type="button" class="txt" id="ftudo">Recebeu tudo o que falta</button>' +
-    '<fieldset class="formas"><legend>Forma de pagamento</legend>' + FORMAS.map((f, i) => '<label><input type="radio" name="forma" value="' + f + '"' + (i ? '' : ' checked') + '>' + f + '</label>').join('') + '</fieldset>' +
-    '<div class="par"><label class="c">Data do recebimento<input id="fdata" type="date" value="' + hoje() + '"></label><label class="c">Nota<input id="fnota" maxlength="300" placeholder="Opcional"></label></div>' +
-    '<p class="erro" id="ferro" role="alert"></p><button class="cheio">Guardar</button></form>' +
-    '<div class="extra"><button class="txt" data-estado="' + (s.estado === 'isento' ? '' : 'isento') + '">' + (s.estado === 'isento' ? 'Voltar a cobrar' : 'Sem cobrança') + '</button>' +
-    '<button class="txt" data-estado="' + (s.estado === 'ignorar' ? '' : 'ignorar') + '">' + (s.estado === 'ignorar' ? 'Mostrar na lista' : 'Não é consulta, ocultar') + '</button></div>';
-  mostrar();
+/* e: consulta da agenda, ficha antiga ou tratamento novo (e.novo). */
+function abrirConsulta(e) {
+  const s = e.s, trat = e.chave.startsWith('trat:');
+  // Sugere o último valor cobrado a este paciente e a última forma que usou.
+  const antes = valores.consultas.filter(c => simples(c.paciente) === simples(e.nome) && c.valor !== '' && !c.chave.startsWith('trat:') && c.chave !== e.chave).sort((a, b) => b.data.localeCompare(a.data))[0];
+  const ult = recentes(valores.pagamentos.filter(p => simples(pacienteDe(p)) === simples(e.nome)))[0];
+  const valor = s.valor !== null ? s.valor : antes && !trat && !s.pago ? cent(antes.valor) : null;
+  aberta = { tipo: 'consulta', e, trat, id: crypto.randomUUID() };
+  const futura = e.data > hoje(), quitada = s.tipo === 'pago';
+  const como = futura || quitada || (trat && e.novo) ? 'nao' : 'tudo';
+  $('folha').innerHTML = topo(e.novo ? 'Novo tratamento' : e.nome, e.novo ? e.nome : [fmt(e.data, { weekday: 'short', day: 'numeric', month: 'long' }) + (e.hora ? ', ' + e.hora + '–' + e.fim : ''), e.detalhe, e.local.split('\n')[0]].filter(Boolean).join(' · ')) +
+    (s.pags.length ? recentes(s.pags).map(p => linhaPag(p)).join('') : '') +
+    '<form id="fv" novalidate>' + (trat ? '<label class="c">Descrição<input id="fdesc" maxlength="200" placeholder="Por exemplo, aparelho EPAP" value="' + esc(e.detalhe) + '"></label>' : '') +
+    '<label class="c">' + (trat ? 'Valor total' : 'Valor da consulta') + ' (€)<input id="fvalor" class="grande" inputmode="decimal" autocomplete="off" placeholder="0" value="' + (valor === null ? '' : campo(valor)) + '"></label>' +
+    '<fieldset><legend>Pagamento</legend><div class="seg">' + [['tudo', s.pago ? 'Pagou o resto' : 'Pagou tudo'], ['parte', 'Pagou parte'], ['nao', quitada ? 'Nada novo' : 'Ainda não']].map(x => '<label><input type="radio" name="como" value="' + x[0] + '"' + (x[0] === como ? ' checked' : '') + '>' + x[1] + '</label>').join('') + '</div></fieldset>' +
+    '<label class="c" id="cparte">Recebido agora (€)<input id="frec" inputmode="decimal" autocomplete="off" placeholder="0"></label>' +
+    '<div id="cpag">' + formas(ult ? ult.forma : FORMAS[0]) + dataNota(hoje(), '') + '</div>' + erroP + '<button class="cheio" id="fok"></button></form>' +
+    (e.novo ? '' : '<div class="extra">' + (e.hora && !e.repete ? '<button class="txt" data-remarcar>Remarcar</button>' : '') + '<button class="txt" data-nome>Corrigir nome</button>' +
+      [['faltou', 'Faltou', 'Afinal veio'], ['isento', 'Sem cobrança', 'Voltar a cobrar'], ['ignorar', trat ? 'Remover tratamento' : 'Não é consulta', 'Mostrar na agenda']].filter(x => !trat || x[0] === 'ignorar')
+        .map(x => '<button class="txt" data-estado="' + (s.estado === x[0] ? '' : x[0]) + '">' + (s.estado === x[0] ? x[2] : x[1]) + '</button>').join('') +
+      '<button class="txt" data-paciente="' + esc(simples(e.nome)) + '">Ver paciente</button></div>');
+  ajustarForm(); mostrar();
 }
-
-function abrirPaciente(k) {
-  const consultas = eventos.filter(e => e.hora).map(e => ({ ...e, ...separar(e.titulo), s: situacao(e) }));
-  const p = listaPacientes(consultas).find(x => x.k === k);
+/* Mostra só os campos precisos e diz no botão o que vai ser gravado. */
+function ajustarForm() {
+  if (!$('fv')) return;
+  const como = document.querySelector('[name=como]:checked').value;
+  $('ferro').textContent = '';
+  $('cparte').hidden = como !== 'parte'; $('cpag').hidden = como === 'nao';
+  let t = como === 'nao' ? 'Guardar valor' : 'Registar recebimento';
+  try {
+    const v = lerEuros($('fvalor').value), r = como === 'parte' ? cent(lerEuros($('frec').value)) : como === 'tudo' && v !== null ? cent(v) - aberta.e.s.pago : 0;
+    if (r > 0) t = 'Registar ' + euros(r);
+  } catch (e) { /* o erro aparece ao guardar */ }
+  $('fok').textContent = t;
+}
+function abrirPag(id) {
+  const p = valores.pagamentos.find(x => x.id === id);
   if (!p) return;
-  const prox = consultas.filter(e => simples(e.nome) === k && e.s.tipo !== 'ocultas');
-  aberta = null;
-  $('folha').innerHTML = topo(p.nome, 'Recebido ' + euros(p.pago) + (p.falta ? ' · Falta ' + euros(p.falta) : '')) +
-    '<h2 class="dia">Recebimentos</h2>' + (p.pags.length ? p.pags.slice().sort((a, b) => b.data.localeCompare(a.data)).map(linhaPag).join('') : '<p class="nota">Ainda nenhum.</p>') +
-    '<h2 class="dia">Consultas em ' + esc($('mes').textContent.toLowerCase()) + '</h2>' + (prox.length ? prox.map(e => '<button class="linha duas" data-chave="' + esc(e.chave) + '"><span>' + esc(fmtDia(e.data, { day: 'numeric', month: 'short' }) + ', ' + e.hora) + '</span>' + etiqueta(e.s) + '</button>').join('') : '<p class="nota">Nenhuma.</p>') +
-    '<p class="erro" id="ferro" role="alert"></p>';
+  aberta = { tipo: 'pag', p };
+  $('folha').innerHTML = topo('Corrigir recebimento', pacienteDe(p)) + '<form id="fp" novalidate><label class="c">Valor recebido (€)<input id="frec" class="grande" inputmode="decimal" autocomplete="off" value="' + campo(cent(p.valor)) + '"></label>' +
+    formas(p.forma) + dataNota(p.data, p.nota) + erroP + '<button class="cheio">Guardar correção</button></form><div class="extra"><button class="txt" data-anular="' + esc(p.id) + '">Anular este recebimento</button></div>';
   mostrar();
 }
-
+function abrirPaciente(k) {
+  const p = pacientes().find(x => x.k === k);
+  if (!p) return;
+  aberta = { tipo: 'paciente', p };
+  const itens = [...p.itens.values()].sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
+  const msg = 'Olá, ' + p.nome.split(' ')[0] + '. Lembramos que há um valor de ' + euros(p.falta) + ' por regularizar. Obrigado.';
+  $('folha').innerHTML = topo(p.nome, [p.tel, p.faltas && plural(p.faltas, 'falta', 'faltas')].filter(Boolean).join(' · ')) +
+    '<div class="numeros" style="grid-template-columns:1fr 1fr"><div>Recebido<b>' + euros(p.pago) + '</b></div><div' + (p.falta ? ' class="falta"' : '') + '>Falta<b>' + euros(p.falta) + '</b></div></div>' +
+    '<div class="extra"><button class="txt" data-trat>Novo tratamento</button>' + (p.tel ? '<a class="txt" target="_blank" rel="noopener" href="https://wa.me/351' + p.tel + (p.falta ? '?text=' + encodeURIComponent(msg) : '') + '">' + (p.falta ? 'Lembrar no WhatsApp' : 'Abrir WhatsApp') + '</a>' : '') + '</div>' +
+    '<h3 class="dia">Consultas e tratamentos</h3>' + itens.map(e => '<button class="linha duas" data-chave="' + esc(e.chave) + '"><span><strong>' + esc(e.chave.startsWith('trat:') ? e.detalhe || 'Tratamento' : 'Consulta') + '</strong><small>' + esc(fmt(e.data, { day: 'numeric', month: 'short', year: 'numeric' }) + (e.hora ? ', ' + e.hora : '')) + '</small></span>' + etiqueta(e.s) + '</button>').join('') +
+    '<h3 class="dia">Recebimentos</h3>' + (p.pags.length ? recentes(p.pags).map(x => linhaPag(x)).join('') : '<p class="nota">Ainda nenhum.</p>');
+  mostrar();
+}
 function abrirNova() {
   aberta = null;
-  const d = mes === hoje().slice(0, 7) ? hoje() : mes + '-01';
   $('folha').innerHTML = topo('Marcar consulta', 'Fica também no Google Agenda') +
-    '<form id="fn" novalidate><label class="c">Nome do paciente<input id="nnome" autocomplete="off"></label>' +
-    '<div class="par"><label class="c">Dia<input id="ndata" type="date" value="' + d + '"></label><label class="c">Hora<input id="nhora" type="time" value="09:00" step="300"></label></div>' +
+    '<form id="fn" novalidate><label class="c">Nome do paciente<input id="nnome" autocomplete="off" list="nomes"></label>' + nomes() +
+    '<div class="par"><label class="c">Dia<input id="ndata" type="date" value="' + dia + '"></label><label class="c">Hora<input id="nhora" type="time" value="09:00" step="300"></label></div>' +
     '<div class="par"><label class="c">Duração<select id="ndur"><option value="30">30 minutos</option><option value="60">1 hora</option><option value="90">1 h 30</option><option value="120">2 horas</option></select></label>' +
     '<label class="c">Nota ou telefone<input id="nnota" autocomplete="off" placeholder="Opcional"></label></div>' +
-    '<label class="c">Local<input id="nlocal" placeholder="Opcional"></label>' +
-    '<p class="erro" id="ferro" role="alert"></p><button class="cheio">Marcar</button></form>';
+    '<label class="c">Local<input id="nlocal" placeholder="Opcional"></label>' + erroP + '<button class="cheio">Marcar</button></form>';
   mostrar();
 }
-const mostrar = () => { if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; };
+const nomes = () => '<datalist id="nomes">' + pacientes().map(p => '<option value="' + esc(p.nome) + '">').join('') + '</datalist>';
+function abrirRemarcar() {
+  const e = aberta.e;
+  $('folha').innerHTML = topo('Remarcar', e.nome) + '<form id="fr" novalidate><div class="par"><label class="c">Dia<input id="rdata" type="date" value="' + e.data + '"></label><label class="c">Hora<input id="rhora" type="time" step="300" value="' + e.hora + '"></label></div>' +
+    '<p class="nota" style="padding-top:10px">Muda também no Google Agenda.</p>' + erroP + '<button class="cheio">Remarcar</button></form>';
+  mostrar();
+}
+function abrirNome() {
+  $('folha').innerHTML = topo('Corrigir nome', 'Só no app; a agenda não muda') + '<form id="fm" novalidate><label class="c">Nome do paciente<input id="mnome" autocomplete="off" list="nomes" value="' + esc(aberta.e.nome) + '"></label>' + nomes() +
+    '<p class="nota" style="padding-top:10px">Use o mesmo nome das outras consultas para juntar os totais.</p>' + erroP + '<button class="cheio">Guardar nome</button></form>';
+  mostrar();
+}
 
 /* ---------- Ações ---------- */
 function lerEuros(t) {
@@ -284,7 +422,9 @@ function avisar(texto, desfazer) {
   $('aviso').innerHTML = '<span>' + esc(texto) + '</span>';
   if (desfazer) {
     const b = document.createElement('button');
-    b.textContent = 'Desfazer'; b.onclick = desfazer; $('aviso').append(b);
+    b.textContent = 'Desfazer';
+    b.onclick = () => { b.disabled = true; desfazer().then(() => avisar('Desfeito'), e => avisar(erroDe(e))); };
+    $('aviso').append(b);
   }
   $('aviso').hidden = false;
   tempoAviso = setTimeout(() => $('aviso').hidden = true, 7000);
@@ -295,26 +435,69 @@ const erroDe = e => e && e.message ? e.message.replace(/^(Error|Exception):\s*/,
 async function enviar(fn) {
   const bts = [...$('folha').querySelectorAll('button:not([data-fechar])')];
   bts.forEach(b => b.disabled = true);
-  try { await fn(); $('dlg').close(); return true; }
-  catch (e) { const f = $('ferro'); if (f) f.textContent = erroDe(e); return false; }
+  try { await fn(); $('dlg').close(); }
+  catch (e) { if ($('ferro')) $('ferro').textContent = erroDe(e); else avisar(erroDe(e)); }
   finally { bts.forEach(b => b.disabled = false); }
 }
-async function gravarValores(nome, ...args) {
+async function gravar(nome, ...args) {
   versao++;
   const v = await servidor(nome, ...args);
   versao++;
   valores = v; render();
 }
-async function anular(id) {
-  if (await enviar(() => gravarValores('anular', id, true)))
-    avisar('Recebimento anulado', () => gravarValores('anular', id, false).then(() => avisar('Recebimento reposto'), e => avisar(erroDe(e))));
-}
+const guardarFicha = (e, muda) => gravar('guardar', JSON.stringify({ chave: e.chave, paciente: e.nome, data: e.data, valor: e.s.valor === null ? null : e.s.valor / 100, estado: e.s.estado, descricao: e.chave.startsWith('trat:') ? e.detalhe : '', ...muda }));
+const escolhas = () => {
+  if (!$('fdata').value) throw new Error('Escolha a data do recebimento.');
+  return { data: $('fdata').value, forma: document.querySelector('[name=forma]:checked').value, nota: $('fnota').value.trim() };
+};
+
+const envios = {
+  async fv() {
+    const { e, trat, id } = aberta, como = document.querySelector('[name=como]:checked').value;
+    const valor = lerEuros($('fvalor').value);
+    if (valor === null) throw new Error('Escreva o valor.');
+    if (trat && !$('fdesc').value.trim()) throw new Error('Escreva a descrição do tratamento.');
+    const rec = como === 'parte' ? cent(lerEuros($('frec').value)) : como === 'tudo' ? cent(valor) - e.s.pago : 0;
+    if (como === 'parte' && !rec) throw new Error('Escreva quanto recebeu agora.');
+    if (como === 'tudo' && rec <= 0 && valor > 0) throw new Error('Este valor já está todo pago.');
+    const pagamento = rec > 0 ? { id, valor: rec / 100, ...escolhas() } : null;
+    await guardarFicha(e, { valor, estado: '', pagamento, ...(trat ? { descricao: $('fdesc').value.trim() } : {}) });
+    if (pagamento) avisar(euros(rec) + ' registado', () => gravar('anular', id, true)); else avisar('Valor guardado');
+  },
+  async fp() {
+    const v = lerEuros($('frec').value);
+    if (!v) throw new Error('Escreva o valor recebido.');
+    await gravar('corrigir', JSON.stringify({ id: aberta.p.id, valor: v, ...escolhas() }));
+    avisar('Recebimento corrigido');
+  },
+  async fn() {
+    const p = { nome: $('nnome').value.trim(), data: $('ndata').value, hora: $('nhora').value, duracao: $('ndur').value, nota: $('nnota').value.trim(), local: $('nlocal').value.trim() };
+    if (!p.nome) throw new Error('Escreva o nome do paciente.');
+    if (!p.data || !p.hora) throw new Error('Escolha o dia e a hora.');
+    await servidor('marcar', JSON.stringify(p));
+    avisar('Consulta marcada no Google Agenda');
+    irPara(p.data, true);
+  },
+  async fr() {
+    const e = aberta.e, d = $('rdata').value, h = $('rhora').value;
+    if (!d || !h) throw new Error('Escolha o dia e a hora.');
+    const mover = async (d, h) => { await gravar('remarcar', e.chave, d, h); irPara(d, true); };
+    await mover(d, h);
+    avisar('Remarcada para ' + curto(d) + ', ' + h, () => mover(e.data, e.hora));
+  },
+  async fm() {
+    const n = $('mnome').value.trim();
+    if (!n) throw new Error('Escreva o nome.');
+    await guardarFicha(aberta.e, { paciente: n });
+    avisar('Nome corrigido');
+  }
+};
 
 async function atualizar() {
-  const n = ++pedido, v = versao, m = mes;
-  const [a, b] = m.split('-').map(Number);
+  const n = ++pedido, v = versao, m = mes();
   try {
-    const r = await servidor('carregar', m + '-01', m + '-' + new Date(a, b, 0).getDate());
+    // Semanas completas, para a faixa da agenda não ficar cortada na virada do mês.
+    const r = await servidor('carregar', segunda(m + '-01'), mais(segunda(mais(maisMes(m, 1) + '-01', -1)), 6));
     if (n !== pedido) return;
     eventos = r.eventos;
     if (v === versao) valores = r.valores; // não repõe valores antigos por cima dos que acabaram de ser guardados
@@ -328,61 +511,47 @@ async function atualizar() {
     }
   }
 }
-function mudarMes(n) {
-  const [a, b] = mes.split('-').map(Number), d = new Date(Date.UTC(a, b - 1 + n, 1));
-  mes = d.toISOString().slice(0, 7);
-  eventos = null; irHoje = mes === hoje().slice(0, 7);
-  $('lista').innerHTML = '<p class="vazio">A carregar a agenda…</p>';
-  scrollTo(0, 0); render(); atualizar();
+function irPara(d, recarregar) {
+  const outro = d.slice(0, 7) !== mes();
+  dia = d;
+  if (outro) { eventos = null; $('lista').innerHTML = '<p class="vazio">A carregar a agenda…</p>'; }
+  render();
+  if (outro || recarregar) atualizar();
 }
+const irMes = m => irPara(m === hoje().slice(0, 7) ? hoje() : m + '-01');
+const passo = n => aba === 'agenda' && modo === 'dia' ? irPara(mais(dia, 7 * n)) : irMes(maisMes(mes(), n));
 
-$('ant').onclick = () => mudarMes(-1);
-$('seg').onclick = () => mudarMes(1);
+$('ant').onclick = () => passo(-1);
+$('seg').onclick = () => passo(1);
+$('hj').onclick = () => { focar = true; irPara(hoje()); };
 $('nova').onclick = abrirNova;
 $('busca').oninput = render;
+$('dlg').addEventListener('input', ajustarForm);
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b) { if (ev.target === $('dlg')) $('dlg').close(); return; }
   const d = b.dataset;
-  if (d.aba) { aba = d.aba; render(); scrollTo(0, 0); }
+  if (d.aba) { aba = d.aba; $('busca').value = ''; render(); scrollTo(0, 0); }
+  else if (d.ir) { aba = 'agenda'; modo = 'mes'; filtro = d.ir; $('busca').value = ''; render(); scrollTo(0, 0); }
+  else if (d.modo) { modo = d.modo; focar = true; $('busca').value = ''; filtro = 'todas'; render(); }
   else if (d.filtro) { filtro = d.filtro; render(); }
-  else if (d.chave) abrirConsulta(d.chave);
+  else if (d.dia) irPara(d.dia);
+  else if (d.mes) irMes(d.mes);
+  else if (d.chave) { const e = achar(d.chave); if (e) abrirConsulta(e); }
   else if (d.paciente) abrirPaciente(d.paciente);
+  else if (d.pag) abrirPag(d.pag);
   else if ('fechar' in d) $('dlg').close();
-  else if (d.anular) anular(d.anular);
+  else if ('trat' in d) abrirConsulta({ novo: true, chave: 'trat:' + crypto.randomUUID(), nome: aberta.p.nome, detalhe: '', data: hoje(), hora: '', local: '', s: { valor: null, pago: 0, pags: [], estado: '', tipo: 'futura', falta: 0 } });
+  else if ('remarcar' in d) abrirRemarcar();
+  else if ('nome' in d) abrirNome();
+  else if (d.anular) enviar(async () => { await gravar('anular', d.anular, true); avisar('Recebimento anulado', () => gravar('anular', d.anular, false)); });
   else if ('estado' in d) {
-    const a = aberta;
-    enviar(() => gravarValores('guardar', JSON.stringify({ chave: a.chave, paciente: a.paciente, data: a.data, valor: a.s.valor === null ? null : a.s.valor / 100, estado: d.estado })));
-  } else if (b.id === 'ftudo') {
-    try {
-      const v = lerEuros($('fvalor').value);
-      if (v === null) throw new Error('Escreva primeiro o valor da consulta.');
-      $('frec').value = campo(Math.max(0, cent(v) - aberta.s.pago)); $('ferro').textContent = '';
-    } catch (e) { $('ferro').textContent = e.message; }
+    const e = aberta.e;
+    if (d.estado === 'ignorar' && e.s.pago) { $('ferro').textContent = 'Há recebimentos registados. Anule-os primeiro.'; return; }
+    enviar(async () => { await guardarFicha(e, { estado: d.estado }); avisar('Guardado', () => guardarFicha(e, {})); });
   }
 });
-document.addEventListener('submit', ev => {
-  ev.preventDefault();
-  const a = aberta;
-  if (ev.target.id === 'fv') enviar(async () => {
-    const valor = lerEuros($('fvalor').value), rec = lerEuros($('frec').value);
-    if (valor === null && !rec) throw new Error('Escreva o valor da consulta ou o valor recebido.');
-    if (rec && !$('fdata').value) throw new Error('Escolha a data do recebimento.');
-    await gravarValores('guardar', JSON.stringify({
-      chave: a.chave, paciente: a.paciente, data: a.data, valor, estado: '',
-      pagamento: rec ? { id: a.id, valor: rec, data: $('fdata').value, forma: document.querySelector('[name=forma]:checked').value, nota: $('fnota').value.trim() } : null
-    }));
-    avisar(rec ? euros(cent(rec)) + ' registado' : 'Valor guardado');
-  });
-  if (ev.target.id === 'fn') enviar(async () => {
-    const p = { nome: $('nnome').value.trim(), data: $('ndata').value, hora: $('nhora').value, duracao: $('ndur').value, nota: $('nnota').value.trim(), local: $('nlocal').value.trim() };
-    if (!p.nome) throw new Error('Escreva o nome do paciente.');
-    if (!p.data || !p.hora) throw new Error('Escolha o dia e a hora.');
-    await servidor('marcar', JSON.stringify(p));
-    avisar('Consulta marcada no Google Agenda');
-    atualizar();
-  });
-});
+document.addEventListener('submit', ev => { ev.preventDefault(); enviar(envios[ev.target.id]); });
 
 render(); atualizar();
 setInterval(() => { if (!document.hidden) atualizar(); }, 60000);

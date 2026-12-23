@@ -10,10 +10,11 @@ var NOME_AGENDA = 'Consultas EPAP';
 var FUSO = 'Europe/Lisbon';
 
 var ABAS = {
-  Consultas: ['chave', 'paciente', 'data', 'valor', 'estado', 'por', 'em'],
-  Pagamentos: ['id', 'chave', 'paciente', 'data', 'valor', 'forma', 'nota', 'por', 'em', 'anulado']
+  Consultas: ['chave', 'paciente', 'data', 'valor', 'estado', 'por', 'em', 'descricao'],
+  Pagamentos: ['id', 'chave', 'paciente', 'data', 'valor', 'forma', 'nota', 'por', 'em', 'anulado'],
+  Historico: ['em', 'por', 'acao', 'paciente', 'detalhe']
 };
-var ESTADOS = ['', 'isento', 'ignorar'];
+var ESTADOS = ['', 'isento', 'faltou', 'ignorar'];
 var FORMAS = ['MB WAY', 'Dinheiro', 'Multibanco', 'Transferência', 'Cartão', 'Outro'];
 
 /** Executar UMA vez no editor. Repetir não apaga nada. */
@@ -34,10 +35,11 @@ function configurar() {
       var cab = ABAS[nome];
       // Tudo como texto (datas e títulos não são convertidos), exceto o valor.
       aba.getRange(1, 1, aba.getMaxRows(), cab.length).setNumberFormat('@');
-      aba.getRange(2, cab.indexOf('valor') + 1, aba.getMaxRows() - 1, 1).setNumberFormat('0.00');
-      aba.getRange(1, 1, 1, cab.length).setValues([cab]).setFontWeight('bold');
+      if (cab.indexOf('valor') >= 0) aba.getRange(2, cab.indexOf('valor') + 1, aba.getMaxRows() - 1, 1).setNumberFormat('0.00');
       aba.setFrozenRows(1);
     }
+    // Fora do "if": quem já usava uma versão anterior recebe as colunas novas.
+    aba.getRange(1, 1, 1, ABAS[nome].length).setValues([ABAS[nome]]).setFontWeight('bold');
   });
   var eu = emailAtual_();
   EMAILS.forEach(function (e) {
@@ -68,6 +70,7 @@ function carregar(de, ate) {
     // getAllDayStartDate usa o fuso do projeto; os outros horários usam FUSO.
     var fuso = diaTodo ? Session.getScriptTimeZone() : FUSO;
     return {
+      repete: ev.isRecurringEvent(),
       chave: ev.isRecurringEvent() ? ev.getId() + '@' + ini.toISOString() : ev.getId(),
       titulo: ev.getTitle(),
       data: Utilities.formatDate(ini, fuso, 'yyyy-MM-dd'),
@@ -87,20 +90,32 @@ function guardar(texto) {
   data_(p.data, '00:00');
   if (ESTADOS.indexOf(p.estado) < 0) throw new Error('Estado inválido.');
   var valor = p.valor === null ? '' : dinheiro_(p.valor, 0);
-  var r = p.pagamento;
-  if (r) {
-    if (!r.id) throw new Error('Recebimento inválido.');
-    r.valor = dinheiro_(r.valor, 0.01);
-    data_(r.data, '00:00');
-    if (FORMAS.indexOf(r.forma) < 0) throw new Error('Forma de pagamento inválida.');
-  }
+  var r = p.pagamento ? recebimento_(p.pagamento) : null;
   return comTrava_(function () {
     var eu = emailAtual_(), agora = agora_();
-    gravar_('Consultas', { chave: p.chave, paciente: p.paciente, data: p.data, valor: valor, estado: p.estado, por: eu, em: agora });
+    gravar_('Consultas', { chave: p.chave, paciente: p.paciente, data: p.data, valor: valor, estado: p.estado, por: eu, em: agora, descricao: String(p.descricao || '').slice(0, 200) });
     // O id vem da página: repetir o envio não duplica o recebimento.
     if (r && linha_('Pagamentos', r.id) < 0) {
-      gravar_('Pagamentos', { id: r.id, chave: p.chave, paciente: p.paciente, data: r.data, valor: r.valor, forma: r.forma, nota: String(r.nota || '').slice(0, 300), por: eu, em: agora, anulado: '' });
+      gravar_('Pagamentos', { id: r.id, chave: p.chave, paciente: p.paciente, data: r.data, valor: r.valor, forma: r.forma, nota: r.nota, por: eu, em: agora, anulado: '' });
+      registar_('Recebeu', p.paciente, r.valor.toFixed(2) + ' €, ' + r.forma);
+    } else if (!r) {
+      registar_({ '': 'Definiu valor', isento: 'Sem cobrança', faltou: 'Marcou falta', ignorar: 'Ocultou' }[p.estado], p.paciente, valor === '' ? p.data : valor.toFixed(2) + ' €, ' + p.data);
     }
+    return JSON.stringify(valores_());
+  });
+}
+
+/** Corrige um recebimento; o valor anterior fica no histórico. */
+function corrigir(texto) {
+  exigirAcesso_();
+  var r = recebimento_(JSON.parse(texto));
+  return comTrava_(function () {
+    var antigo = ler_('Pagamentos').filter(function (x) { return x.id === r.id && !x.anulado; })[0];
+    if (!antigo) throw new Error('Recebimento não encontrado.');
+    var antes = Number(antigo.valor).toFixed(2) + ' €, ' + antigo.forma + ', ' + antigo.data;
+    ['data', 'valor', 'forma', 'nota'].forEach(function (c) { antigo[c] = r[c]; });
+    gravar_('Pagamentos', antigo);
+    registar_('Corrigiu', antigo.paciente, 'de ' + antes + ' para ' + r.valor.toFixed(2) + ' €, ' + r.forma + ', ' + r.data);
     return JSON.stringify(valores_());
   });
 }
@@ -109,10 +124,28 @@ function guardar(texto) {
 function anular(id, sim) {
   exigirAcesso_();
   return comTrava_(function () {
-    var n = linha_('Pagamentos', id);
-    if (n < 0) throw new Error('Recebimento não encontrado.');
-    aba_('Pagamentos').getRange(n, ABAS.Pagamentos.indexOf('anulado') + 1)
-      .setValue(sim ? 'sim, por ' + emailAtual_() + ' em ' + agora_() : '');
+    var r = ler_('Pagamentos').filter(function (x) { return x.id === id; })[0];
+    if (!r) throw new Error('Recebimento não encontrado.');
+    r.anulado = sim ? 'sim, por ' + emailAtual_() + ' em ' + agora_() : '';
+    gravar_('Pagamentos', r);
+    registar_(sim ? 'Anulou' : 'Repôs', r.paciente, Number(r.valor).toFixed(2) + ' €, ' + r.forma);
+    return JSON.stringify(valores_());
+  });
+}
+
+/** Muda o dia e a hora no Google Agenda, mantendo a duração. */
+function remarcar(chave, dia, hora) {
+  exigirAcesso_();
+  var ini = data_(dia, hora);
+  var ev = agenda_().getEventById(chave);
+  if (!ev) throw new Error('Esta consulta já não está na agenda.');
+  if (ev.isRecurringEvent()) throw new Error('Consultas repetidas só podem ser remarcadas no Google Agenda.');
+  var dura = ev.getEndTime().getTime() - ev.getStartTime().getTime();
+  naAgenda_(function () { ev.setTime(ini, new Date(ini.getTime() + dura)); });
+  return comTrava_(function () {
+    var c = ler_('Consultas').filter(function (x) { return x.chave === chave; })[0];
+    if (c) { c.data = dia; gravar_('Consultas', c); }
+    registar_('Remarcou', ev.getTitle(), 'para ' + dia + ' ' + hora);
     return JSON.stringify(valores_());
   });
 }
@@ -127,11 +160,11 @@ function marcar(texto) {
   if (!(min >= 5 && min <= 600)) throw new Error('Duração inválida.');
   var ini = data_(p.data, p.hora);
   var titulo = 'Consulta ' + nome + (p.nota ? ' - ' + String(p.nota).trim() : '');
-  try {
-    agenda_().createEvent(titulo, ini, new Date(ini.getTime() + min * 60000), { location: String(p.local || '') });
-  } catch (e) {
-    throw new Error('O Google não deixou marcar. Confirme se a sua conta pode "Fazer alterações nos eventos" na agenda ' + NOME_AGENDA + '. (' + e.message + ')');
-  }
+  var agenda = agenda_();
+  naAgenda_(function () {
+    agenda.createEvent(titulo, ini, new Date(ini.getTime() + min * 60000), { location: String(p.local || '') });
+  });
+  comTrava_(function () { registar_('Marcou', nome, p.data + ' ' + p.hora); });
   return '{}';
 }
 
@@ -172,6 +205,25 @@ function dinheiro_(v, minimo) {
   return Math.round(v * 100) / 100;
 }
 
+/** Valida um recebimento vindo da página. */
+function recebimento_(r) {
+  if (!r.id) throw new Error('Recebimento inválido.');
+  data_(r.data, '00:00');
+  if (FORMAS.indexOf(r.forma) < 0) throw new Error('Forma de pagamento inválida.');
+  return { id: String(r.id), data: r.data, valor: dinheiro_(r.valor, 0.01), forma: r.forma, nota: String(r.nota || '').slice(0, 300) };
+}
+
+function naAgenda_(fn) {
+  try { fn(); } catch (e) {
+    throw new Error('O Google não deixou alterar a agenda. Confirme se a sua conta pode "Fazer alterações nos eventos" em ' + NOME_AGENDA + '. (' + e.message + ')');
+  }
+}
+
+/** Acrescenta uma linha ao histórico; nada é apagado de lá. */
+function registar_(acao, paciente, detalhe) {
+  escrever_('Historico', aba_('Historico').getLastRow() + 1, { em: agora_(), por: emailAtual_(), acao: acao, paciente: paciente, detalhe: detalhe });
+}
+
 function comTrava_(fn) {
   var trava = LockService.getScriptLock();
   if (!trava.tryLock(15000)) throw new Error('O app está ocupado. Tente de novo.');
@@ -201,6 +253,7 @@ function valores_() {
   return {
     consultas: ler_('Consultas').filter(function (c) { return c.chave; }),
     pagamentos: ler_('Pagamentos').filter(function (p) { return p.id && !p.anulado; }),
+    historico: ler_('Historico').slice(-40).reverse(),
     planilha: SpreadsheetApp.openById(prop_('PLANILHA')).getUrl()
   };
 }
@@ -219,7 +272,12 @@ function gravar_(nome, obj) {
   var cab = ABAS[nome];
   var aba = aba_(nome);
   var n = linha_(nome, obj[cab[0]]);
-  if (n < 0) n = aba.getLastRow() + 1;
+  escrever_(nome, n < 0 ? aba.getLastRow() + 1 : n, obj);
+}
+
+function escrever_(nome, n, obj) {
+  var cab = ABAS[nome];
+  var aba = aba_(nome);
   if (n > aba.getMaxRows()) aba.insertRowsAfter(aba.getMaxRows(), 200);
   aba.getRange(n, 1, 1, cab.length).setValues([cab.map(function (c) {
     var v = obj[c];
