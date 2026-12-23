@@ -1,0 +1,229 @@
+/**
+ * Consultas EPAP: agenda + valores recebidos.
+ *
+ * As consultas são lidas em direto do Google Agenda; os valores ficam numa
+ * planilha Google. O app roda com a conta de quem o abre, então só entra quem
+ * está em EMAILS e tem a planilha partilhada (feito por configurar()).
+ */
+var EMAILS = ['PRIMEIRO_EMAIL@gmail.com', 'SEGUNDO_EMAIL@gmail.com'];
+var NOME_AGENDA = 'Consultas EPAP';
+var FUSO = 'Europe/Lisbon';
+
+var ABAS = {
+  Consultas: ['chave', 'paciente', 'data', 'valor', 'estado', 'por', 'em'],
+  Pagamentos: ['id', 'chave', 'paciente', 'data', 'valor', 'forma', 'nota', 'por', 'em', 'anulado']
+};
+var ESTADOS = ['', 'isento', 'ignorar'];
+var FORMAS = ['MB WAY', 'Dinheiro', 'Multibanco', 'Transferência', 'Cartão', 'Outro'];
+
+/** Executar UMA vez no editor. Repetir não apaga nada. */
+function configurar() {
+  var agendas = CalendarApp.getCalendarsByName(NOME_AGENDA);
+  if (agendas.length !== 1) {
+    throw new Error('Encontrei ' + agendas.length + ' agendas com o nome "' + NOME_AGENDA + '" nesta conta. É preciso haver exatamente uma.');
+  }
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('PLANILHA');
+  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Consultas EPAP - valores');
+  props.setProperty('PLANILHA', ss.getId());
+  props.setProperty('AGENDA', agendas[0].getId());
+  ss.setSpreadsheetTimeZone(FUSO);
+  Object.keys(ABAS).forEach(function (nome) {
+    var aba = ss.getSheetByName(nome) || ss.insertSheet(nome);
+    if (aba.getLastRow() === 0) {
+      var cab = ABAS[nome];
+      // Tudo como texto (datas e títulos não são convertidos), exceto o valor.
+      aba.getRange(1, 1, aba.getMaxRows(), cab.length).setNumberFormat('@');
+      aba.getRange(2, cab.indexOf('valor') + 1, aba.getMaxRows() - 1, 1).setNumberFormat('0.00');
+      aba.getRange(1, 1, 1, cab.length).setValues([cab]).setFontWeight('bold');
+      aba.setFrozenRows(1);
+    }
+  });
+  var eu = emailAtual_();
+  EMAILS.forEach(function (e) {
+    if (e.toLowerCase() !== eu) ss.addEditor(e);
+  });
+  Logger.log('Tudo pronto. Planilha: ' + ss.getUrl());
+}
+
+function doGet() {
+  if (!autorizado_()) {
+    return HtmlService.createHtmlOutput('<p style="font:18px sans-serif;padding:24px">Esta conta Google não tem acesso a este aplicativo.</p>');
+  }
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Consultas EPAP')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
+}
+
+/* ---------- Funções chamadas pela página (devolvem JSON) ---------- */
+
+/** Consultas entre duas datas (AAAA-MM-DD, inclusive) e todos os valores. */
+function carregar(de, ate) {
+  exigirAcesso_();
+  var fim = data_(ate, '00:00');
+  fim.setTime(fim.getTime() + 36 * 3600 * 1000); // cobre o dia todo, mesmo com mudança de hora
+  var eventos = agenda_().getEvents(data_(de, '00:00'), fim).map(function (ev) {
+    var diaTodo = ev.isAllDayEvent();
+    var ini = diaTodo ? ev.getAllDayStartDate() : ev.getStartTime();
+    // getAllDayStartDate usa o fuso do projeto; os outros horários usam FUSO.
+    var fuso = diaTodo ? Session.getScriptTimeZone() : FUSO;
+    return {
+      chave: ev.isRecurringEvent() ? ev.getId() + '@' + ini.toISOString() : ev.getId(),
+      titulo: ev.getTitle(),
+      data: Utilities.formatDate(ini, fuso, 'yyyy-MM-dd'),
+      hora: diaTodo ? '' : Utilities.formatDate(ini, FUSO, 'HH:mm'),
+      fim: diaTodo ? '' : Utilities.formatDate(ev.getEndTime(), FUSO, 'HH:mm'),
+      local: ev.getLocation() || ''
+    };
+  }).filter(function (e) { return e.data >= de && e.data <= ate; });
+  return JSON.stringify({ eventos: eventos, valores: valores_() });
+}
+
+/** Guarda valor/estado da consulta e, se vier, um novo recebimento. */
+function guardar(texto) {
+  var p = JSON.parse(texto);
+  exigirAcesso_();
+  if (!p.chave || !p.paciente) throw new Error('Consulta inválida.');
+  data_(p.data, '00:00');
+  if (ESTADOS.indexOf(p.estado) < 0) throw new Error('Estado inválido.');
+  var valor = p.valor === null ? '' : dinheiro_(p.valor, 0);
+  var r = p.pagamento;
+  if (r) {
+    if (!r.id) throw new Error('Recebimento inválido.');
+    r.valor = dinheiro_(r.valor, 0.01);
+    data_(r.data, '00:00');
+    if (FORMAS.indexOf(r.forma) < 0) throw new Error('Forma de pagamento inválida.');
+  }
+  return comTrava_(function () {
+    var eu = emailAtual_(), agora = agora_();
+    gravar_('Consultas', { chave: p.chave, paciente: p.paciente, data: p.data, valor: valor, estado: p.estado, por: eu, em: agora });
+    // O id vem da página: repetir o envio não duplica o recebimento.
+    if (r && linha_('Pagamentos', r.id) < 0) {
+      gravar_('Pagamentos', { id: r.id, chave: p.chave, paciente: p.paciente, data: r.data, valor: r.valor, forma: r.forma, nota: String(r.nota || '').slice(0, 300), por: eu, em: agora, anulado: '' });
+    }
+    return JSON.stringify(valores_());
+  });
+}
+
+/** Anula (ou repõe) um recebimento. A linha continua na planilha. */
+function anular(id, sim) {
+  exigirAcesso_();
+  return comTrava_(function () {
+    var n = linha_('Pagamentos', id);
+    if (n < 0) throw new Error('Recebimento não encontrado.');
+    aba_('Pagamentos').getRange(n, ABAS.Pagamentos.indexOf('anulado') + 1)
+      .setValue(sim ? 'sim, por ' + emailAtual_() + ' em ' + agora_() : '');
+    return JSON.stringify(valores_());
+  });
+}
+
+/** Marca uma consulta nova no Google Agenda. */
+function marcar(texto) {
+  exigirAcesso_();
+  var p = JSON.parse(texto);
+  var nome = String(p.nome || '').trim();
+  var min = Number(p.duracao);
+  if (!nome) throw new Error('Escreva o nome do paciente.');
+  if (!(min >= 5 && min <= 600)) throw new Error('Duração inválida.');
+  var ini = data_(p.data, p.hora);
+  var titulo = 'Consulta ' + nome + (p.nota ? ' - ' + String(p.nota).trim() : '');
+  try {
+    agenda_().createEvent(titulo, ini, new Date(ini.getTime() + min * 60000), { location: String(p.local || '') });
+  } catch (e) {
+    throw new Error('O Google não deixou marcar. Confirme se a sua conta pode "Fazer alterações nos eventos" na agenda ' + NOME_AGENDA + '. (' + e.message + ')');
+  }
+  return '{}';
+}
+
+/* ---------- Internas ---------- */
+
+function emailAtual_() { return Session.getActiveUser().getEmail().toLowerCase(); }
+
+function autorizado_() {
+  var eu = emailAtual_();
+  return !!eu && EMAILS.some(function (e) { return e.toLowerCase() === eu; });
+}
+
+function exigirAcesso_() { if (!autorizado_()) throw new Error('Esta conta Google não tem acesso.'); }
+
+function prop_(nome) {
+  var v = PropertiesService.getScriptProperties().getProperty(nome);
+  if (!v) throw new Error('Falta executar a função configurar no editor.');
+  return v;
+}
+
+function agenda_() {
+  var a = CalendarApp.getCalendarById(prop_('AGENDA'));
+  if (!a) throw new Error('A sua conta não vê a agenda ' + NOME_AGENDA + '.');
+  return a;
+}
+
+function aba_(nome) { return SpreadsheetApp.openById(prop_('PLANILHA')).getSheetByName(nome); }
+
+function agora_() { return Utilities.formatDate(new Date(), FUSO, 'yyyy-MM-dd HH:mm'); }
+
+function data_(dia, hora) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !/^\d{2}:\d{2}$/.test(hora)) throw new Error('Data ou hora inválida.');
+  return Utilities.parseDate(dia + ' ' + hora, FUSO, 'yyyy-MM-dd HH:mm');
+}
+
+function dinheiro_(v, minimo) {
+  if (typeof v !== 'number' || !isFinite(v) || v < minimo || v > 100000) throw new Error('Valor inválido.');
+  return Math.round(v * 100) / 100;
+}
+
+function comTrava_(fn) {
+  var trava = LockService.getScriptLock();
+  if (!trava.tryLock(15000)) throw new Error('O app está ocupado. Tente de novo.');
+  try {
+    var r = fn();
+    SpreadsheetApp.flush();
+    return r;
+  } finally { trava.releaseLock(); }
+}
+
+function ler_(nome) {
+  var cab = ABAS[nome];
+  var aba = aba_(nome);
+  var n = aba.getLastRow() - 1;
+  if (n < 1) return [];
+  return aba.getRange(2, 1, n, cab.length).getValues().map(function (linha) {
+    var o = {};
+    cab.forEach(function (c, i) {
+      var v = linha[i];
+      o[c] = v instanceof Date ? Utilities.formatDate(v, FUSO, 'yyyy-MM-dd') : v;
+    });
+    return o;
+  });
+}
+
+function valores_() {
+  return {
+    consultas: ler_('Consultas').filter(function (c) { return c.chave; }),
+    pagamentos: ler_('Pagamentos').filter(function (p) { return p.id && !p.anulado; }),
+    planilha: SpreadsheetApp.openById(prop_('PLANILHA')).getUrl()
+  };
+}
+
+/** Linha cuja primeira coluna é igual a `id`, ou -1. */
+function linha_(nome, id) {
+  var aba = aba_(nome);
+  var n = aba.getLastRow() - 1;
+  if (n < 1) return -1;
+  var ids = aba.getRange(2, 1, n, 1).getValues();
+  for (var i = 0; i < n; i++) if (String(ids[i][0]) === String(id)) return i + 2;
+  return -1;
+}
+
+function gravar_(nome, obj) {
+  var cab = ABAS[nome];
+  var aba = aba_(nome);
+  var n = linha_(nome, obj[cab[0]]);
+  if (n < 0) n = aba.getLastRow() + 1;
+  if (n > aba.getMaxRows()) aba.insertRowsAfter(aba.getMaxRows(), 200);
+  aba.getRange(n, 1, 1, cab.length).setValues([cab.map(function (c) {
+    var v = obj[c];
+    // O apóstrofo impede que um texto como "=..." vire fórmula.
+    return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v;
+  })]);
+}

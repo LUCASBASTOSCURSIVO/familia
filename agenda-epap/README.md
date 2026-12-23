@@ -1,0 +1,27 @@
+# Consultas EPAP
+
+Agenda de consultas com registo dos valores recebidos, em Google Apps Script. As consultas vêm em direto do Google Agenda; os valores ficam numa planilha Google partilhada só com os e-mails autorizados.
+
+**Este repositório é público:** não guardar aqui e-mails, nomes de pacientes nem o link da planilha.
+
+## Instalar (uma vez, num computador)
+
+1. Entrar em https://script.google.com com uma das duas contas e criar um **Novo projeto**.
+2. Apagar o que está em `Código.gs` e colar o `Codigo.gs`, com os dois e-mails reais em `EMAILS`.
+3. Em **+ > HTML**, criar um arquivo chamado `Index`, apagar o conteúdo e colar o `Index.html`. Salvar.
+4. Escolher a função `configurar` no topo, clicar em **Executar** e autorizar. O Google avisa que o app não foi verificado, porque é um app próprio: **Avançado > Acessar**.
+5. **Implantar > Nova implantação > App da Web**:
+   - Executar como: **Usuário que acessa o app da Web**
+   - Quem pode acessar: **Qualquer pessoa com uma Conta do Google** (o código recusa quem não está em `EMAILS`)
+6. Abrir o link nos dois celulares, autorizar uma vez em cada conta e adicionar à tela de início.
+
+As duas contas precisam de ver a agenda. Para marcar consultas, precisam também da permissão "Fazer alterações nos eventos".
+
+Depois de mudar o código: **Implantar > Gerenciar implantações > Editar > Nova versão** (o link continua o mesmo).
+
+## Como funciona
+
+- A página lê a agenda ao abrir, ao voltar para ela e a cada minuto.
+- Cada valor fica ligado ao evento: mudar a hora da consulta não perde o pagamento.
+- Anular um recebimento não apaga a linha; ela fica marcada na planilha.
+- `Consulta Nome - detalhe` aparece como nome e detalhe. Os totais por paciente juntam os nomes iguais.
