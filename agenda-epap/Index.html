@@ -32,10 +32,16 @@ h1,h2,h3,p{margin:0}
 .mes .hj{font-size:15px;font-weight:600;border:1px solid #ffffff80;border-radius:22px;padding:0 14px}
 .heroi{display:grid;gap:18px;padding-top:8px}
 .total{font-size:clamp(42px,12vw,60px);font-weight:700;line-height:1.05}
-.meses{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.meses button{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:132px;padding:0;text-align:center;font-size:13px}
-.meses i{display:block;border-radius:6px 6px 0 0;background:#ffffff59;margin:3px 0 5px}
-.meses [aria-pressed=true] i{background:#fff}.meses [aria-pressed=true]{font-weight:700}
+.dias{display:flex;gap:2px}
+.dias button{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:118px;padding:0;font-size:13px}
+.dias i{display:block;border-radius:3px 3px 0 0;background:#ffffff66;margin-bottom:5px}
+.dias [aria-pressed=true] i{background:#fff}.dias [aria-pressed=true]{font-weight:700}
+.dias span{height:18px;width:100%;display:flex;justify-content:center;white-space:nowrap}
+.somames{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid #ffffff66;padding-top:12px;font-weight:600}
+.somames b{font-size:26px;line-height:1.1}
+.diat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:7px}
+.fecho{background:var(--rosa);color:#fff;border-radius:16px;padding:16px 18px;margin:24px 0 8px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-weight:600}
+.fecho b{font-size:30px;line-height:1.1}
 .semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-top:8px}
 .semana button{border-radius:14px;padding:7px 0 8px;font-size:13px;line-height:1.25}
 .semana b{display:block;font-size:20px}
@@ -74,6 +80,7 @@ input,select{width:100%;min-height:48px;border:1px solid var(--line);border-radi
 .numeros button,.numeros div{text-align:left;border-radius:16px;padding:14px 16px;background:var(--soft)}
 .numeros b{display:block;font-size:26px;line-height:1.15}
 .numeros .falta{background:var(--faltaf)}
+.tres>:first-child{grid-column:1/-1}
 .colunas{display:grid;gap:0 48px}
 .forma{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
 .forma i{display:block;height:14px;border-radius:4px;background:var(--rosa)}
@@ -104,7 +111,7 @@ fieldset label:has(:focus-visible){outline:3px solid var(--link);outline-offset:
 .erro:empty{display:none}
 #aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 16px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 #aviso button{font-weight:700;text-decoration:underline}
-@media(min-width:700px){dialog{margin:auto;border-radius:22px}.heroi{grid-template-columns:1fr 1.3fr;align-items:end}.numeros{grid-template-columns:repeat(4,1fr)}.colunas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:700px){dialog{margin:auto;border-radius:22px}.heroi{grid-template-columns:1fr 1.6fr;align-items:end}.somames{grid-column:1/-1}.numeros{grid-template-columns:repeat(3,1fr)}.tres>:first-child{grid-column:auto}.colunas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -211,7 +218,7 @@ function render() {
     $(id).hidden = aba === 'pacientes';
     $(id).setAttribute('aria-label', (semana ? 'Semana ' : 'Mês ') + t);
   }
-  $('hj').hidden = aba === 'pacientes' || (semana ? dia === hoje() : mes() === hoje().slice(0, 7));
+  $('hj').hidden = aba === 'pacientes' || (semana || aba === 'resumo' ? dia === hoje() : mes() === hoje().slice(0, 7));
   $('faixa').innerHTML = aba === 'resumo' ? heroi() : semana ? faixaSemana(cs) : '';
   document.querySelectorAll('nav button').forEach(b => b.dataset.aba === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('barra').hidden = aba === 'resumo';
@@ -231,25 +238,30 @@ function render() {
 
 /* ---------- Resumo ---------- */
 const recebidoEm = m => soma(valores.pagamentos.filter(p => p.data.startsWith(m)), p => cent(p.valor));
+const ultimoDia = m => mais(maisMes(m, 1) + '-01', -1);
+const nomeMes = m => fmt(m + '-15', { month: 'long' });
+/* Primeiro o dia escolhido, depois os dias do mês e, no fim, a soma do mês. */
 function heroi() {
-  const fim = mes() > maisMes(hoje().slice(0, 7), -6) && mes() <= hoje().slice(0, 7) ? hoje().slice(0, 7) : mes();
-  const ms = [-5, -4, -3, -2, -1, 0].map(n => maisMes(fim, n)).map(m => [m, recebidoEm(m)]);
-  const max = Math.max(1, ...ms.map(x => x[1]));
-  return '<div class="heroi"><div><p>Recebido no mês</p><p class="total">' + (eventos ? euros(recebidoEm(mes())) : '–') + '</p></div><div class="meses">' +
-    ms.map(x => '<button data-mes="' + x[0] + '" aria-pressed="' + (x[0] === mes()) + '" aria-label="' + esc(fmt(x[0] + '-15', { month: 'long' }) + ', ' + euros(x[1])) + '"><span>' +
-      (x[1] ? Math.round(x[1] / 100).toLocaleString('pt-PT') : '') + '</span><i style="height:' + Math.max(3, Math.round(x[1] / max * 84)) + 'px"></i>' + esc(fmt(x[0] + '-15', { month: 'short' }).replace('.', '')) + '</button>').join('') + '</div></div>';
+  const m = mes(), n = Number(ultimoDia(m).slice(8));
+  const ds = Array.from({ length: n }, (_, i) => m + '-' + String(i + 1).padStart(2, '0')).map(d => [d, recebidoEm(d)]);
+  const max = Math.max(1, ...ds.map(x => x[1])), atual = Number(dia.slice(8));
+  return '<div class="heroi"><div><p>' + esc(dia === hoje() ? 'Recebido hoje' : 'Recebido em ' + fmt(dia, { day: 'numeric', month: 'long' })) + '</p><p class="total">' + (eventos ? euros(recebidoEm(dia)) : '–') + '</p></div><div class="dias">' +
+    ds.map((x, i) => '<button data-dia="' + x[0] + '" aria-pressed="' + (x[0] === dia) + '" aria-label="' + esc(fmt(x[0], { day: 'numeric', month: 'long' }) + ', ' + euros(x[1])) + '"><i style="height:' + Math.max(3, Math.round(x[1] / max * 90)) + 'px"></i><span>' +
+      (i + 1 === atual || ([1, 5, 10, 15, 20, 25, 30].includes(i + 1) && Math.abs(i + 1 - atual) > 1) ? i + 1 : '') + '</span></button>').join('') +
+    '</div><div class="somames"><span>Total de ' + esc(nomeMes(m)) + '</span><b>' + (eventos ? euros(recebidoEm(m)) : '–') + '</b></div></div>';
 }
 function vistaResumo(cs) {
   const ps = pacientes(), devem = ps.filter(p => p.falta).sort((a, b) => b.falta - a.falta);
   const reg = cs.filter(e => e.s.tipo === 'registar').sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
-  const deHoje = soma(valores.pagamentos.filter(p => p.data === hoje()), p => cent(p.valor));
   const feitas = cs.filter(e => !['ocultas', 'faltou'].includes(e.s.tipo)).length;
-  return '<div class="numeros"><div>Recebido hoje<b>' + euros(deHoje) + '</b></div><div class="falta">Falta receber<b>' + euros(soma(devem, p => p.falta)) + '</b></div>' +
+  const ms = [-1, -2, -3, -4, -5].map(n => maisMes(mes(), n)).map(m => [m, recebidoEm(m)]).filter(x => x[1]);
+  return '<div class="numeros tres"><div class="falta">Falta receber<b>' + euros(soma(devem, p => p.falta)) + '</b></div>' +
     '<button data-ir="registar">Por registar<b>' + reg.length + '</b></button><button data-ir="todas">Consultas no mês<b>' + feitas + '</b></button></div>' +
     '<div class="colunas"><section><h2 class="dia">Por registar</h2>' + (reg.length ? reg.slice(0, 5).map(e => linhaConsulta(e, true)).join('') +
       (reg.length > 5 ? '<button class="txt" data-ir="registar">Ver as ' + reg.length + '</button>' : '') : '<p class="nota">Tudo em dia neste mês.</p>') + '</section>' +
     '<section><h2 class="dia">Quem falta pagar</h2>' + (devem.length ? devem.slice(0, 5).map(linhaPaciente).join('') +
       (devem.length > 5 ? '<button class="txt" data-aba="pacientes">Ver todos os pacientes</button>' : '') : '<p class="nota">Ninguém tem valores em falta.</p>') + '</section></div>' +
+    (ms.length ? '<h2 class="dia">Meses anteriores</h2>' + ms.map(x => '<button class="linha duas" data-mes="' + x[0] + '"><span>' + esc(maiuscula(fmt(x[0] + '-15', { month: 'long', year: 'numeric' }))) + '</span><b>' + euros(x[1]) + '</b></button>').join('') : '') +
     '<h2 class="dia">Últimos registos</h2>' + (valores.historico.length ? valores.historico.slice(0, 6).map(h =>
       '<div class="linha duas"><span><strong>' + esc(h.acao + ': ' + h.paciente) + '</strong><small>' + esc(h.detalhe) + '</small></span><small style="text-align:right">' + esc(quem(h.por)) + '<br>' + esc(curto(h.em.slice(0, 10)) + ' ' + h.em.slice(11)) + '</small></div>').join('') : '<p class="nota">Ainda nenhum.</p>');
 }
@@ -316,9 +328,12 @@ function vistaRecebidos(q) {
   const lig = /^https:/.test(valores.planilha) ? '<p style="padding:14px 0"><a class="txt" target="_blank" rel="noopener" href="' + esc(valores.planilha) + '">Abrir a planilha com todos os valores</a></p>' : '';
   if (!l.length) return '<p class="vazio">Nenhum valor recebido para mostrar.</p>' + lig;
   const f = FORMAS.map(f => [f, soma(l.filter(p => p.forma === f), p => cent(p.valor))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-  return '<div class="colunas"><section><h2 class="dia">Total ' + euros(soma(l, p => cent(p.valor))) + '</h2>' +
-    f.map(x => '<div class="forma"><span>' + x[0] + '</span><i style="width:' + Math.max(2, x[1] / f[0][1] * 100) + '%"></i><b>' + euros(x[1]) + '</b></div>').join('') + lig +
-    '</section><section><h2 class="dia">' + plural(l.length, 'recebimento', 'recebimentos') + '</h2>' + l.map(p => linhaPag(p, true)).join('') + '</section></div>';
+  const dias = [...new Set(l.map(p => p.data))];
+  return '<div class="colunas"><section>' + dias.map(d => {
+    const x = l.filter(p => p.data === d);
+    return '<h2 class="dia diat"><span>' + esc(d === hoje() ? 'Hoje, ' + fmt(d, { weekday: 'long', day: 'numeric' }) : maiuscula(fmt(d, { weekday: 'long', day: 'numeric' }))) + '</span><b>' + euros(soma(x, p => cent(p.valor))) + '</b></h2>' + x.map(p => linhaPag(p, true)).join('');
+  }).join('') + '</section><section><div class="fecho"><span>' + (q ? 'Total da procura' : 'Total de ' + esc(nomeMes(mes()))) + '</span><b>' + euros(soma(l, p => cent(p.valor))) + '</b></div>' +
+    f.map(x => '<div class="forma"><span>' + x[0] + '</span><i style="width:' + Math.max(2, x[1] / f[0][1] * 100) + '%"></i><b>' + euros(x[1]) + '</b></div>').join('') + lig + '</section></div>';
 }
 
 /* ---------- Folhas ---------- */
@@ -518,7 +533,8 @@ function irPara(d, recarregar) {
   render();
   if (outro || recarregar) atualizar();
 }
-const irMes = m => irPara(m === hoje().slice(0, 7) ? hoje() : m + '-01');
+/* Noutro mês, abre no último dia com recebimentos. */
+const irMes = m => irPara(m === hoje().slice(0, 7) ? hoje() : aba === 'agenda' ? m + '-01' : valores.pagamentos.map(p => p.data).filter(d => d.startsWith(m)).sort().at(-1) || m + '-01');
 const passo = n => aba === 'agenda' && modo === 'dia' ? irPara(mais(dia, 7 * n)) : irMes(maisMes(mes(), n));
 
 $('ant').onclick = () => passo(-1);
@@ -536,7 +552,7 @@ document.addEventListener('click', ev => {
   else if (d.modo) { modo = d.modo; focar = true; $('busca').value = ''; filtro = 'todas'; render(); }
   else if (d.filtro) { filtro = d.filtro; render(); }
   else if (d.dia) irPara(d.dia);
-  else if (d.mes) irMes(d.mes);
+  else if (d.mes) { irMes(d.mes); scrollTo(0, 0); }
   else if (d.chave) { const e = achar(d.chave); if (e) abrirConsulta(e); }
   else if (d.paciente) abrirPaciente(d.paciente);
   else if (d.pag) abrirPag(d.pag);
