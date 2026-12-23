@@ -25,5 +25,6 @@ Depois de mudar o código: executar `configurar` de novo (não apaga nada; cria 
 - Cada valor fica ligado ao evento: mudar a hora da consulta não perde o pagamento.
 - Anular um recebimento não apaga a linha; ela fica marcada na planilha. A aba `Historico` guarda quem fez cada alteração.
 - Tratamentos pagos em partes são fichas sem evento na agenda (chave `trat:...`).
+- As mensagens abrem no WhatsApp com o texto pronto (`wa.me`); o envio é sempre confirmado por quem abriu. Envio automático exigiria a API paga do WhatsApp Business.
 - "Corrigir nome" muda só a ficha daquela consulta, não o Google Agenda.
 - `Consulta Nome - detalhe` aparece como nome e detalhe. Os totais por paciente juntam os nomes iguais.

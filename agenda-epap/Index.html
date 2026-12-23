@@ -17,7 +17,7 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
   padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));font-variant-numeric:tabular-nums}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;min-height:44px}
 button:disabled{opacity:.55}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
@@ -54,7 +54,7 @@ h1,h2,h3,p{margin:0}
 .barra input{flex:1 1 180px}
 #modos:not([hidden]){flex:1 0 140px}
 #busca:has(~#modos:not([hidden])){order:3;flex-basis:100%}
-input,select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:8px 12px;font-size:16px}
+input,select,textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:8px 12px;font-size:16px}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;flex:1}
 .seg button,.seg label{flex:1;border-radius:9px;padding:0 6px;min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer;line-height:1.2}
 .seg [aria-pressed=true],.seg label:has(:checked){background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #2b142033}
@@ -75,6 +75,18 @@ input,select{width:100%;min-height:48px;border:1px solid var(--line);border-radi
 .et{font-size:14px;font-weight:600;border-radius:9px;padding:6px 10px;white-space:nowrap}
 .pago{background:var(--okf);color:var(--ok)}.falta{background:var(--faltaf);color:var(--falta)}
 .registar{background:var(--rosa);color:#fff}.neutro{color:var(--mut)}
+.zap{background:light-dark(#1a7a45,#1f7f4b);color:#fff;border-radius:12px;font-weight:700;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.zap.feita{background:none;color:var(--ok);border:1px solid currentColor}
+.zap svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.todas{width:100%;margin-top:12px;min-height:50px}
+.balao{background:var(--okf);border-radius:4px 16px 16px 16px;padding:12px 14px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{min-height:170px;resize:vertical;line-height:1.45}
+.fp{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:7px;padding:2px 8px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.fp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fp0{background:var(--okf);color:var(--ok)}
+.fp1{background:light-dark(#fde3e6,#4a1c26);color:light-dark(#a3122c,#ff9fae)}
+.fp2{background:light-dark(#e0eafb,#1b2f4d);color:light-dark(#1d4b94,#9cc3ff)}
+.fps{display:flex;flex-wrap:wrap;gap:5px;padding-top:4px}
 .vazio{padding:44px 0;text-align:center;color:var(--mut)}
 .numeros{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:16px}
 .numeros button,.numeros div{text-align:left;border-radius:16px;padding:14px 16px;background:var(--soft)}
@@ -82,7 +94,7 @@ input,select{width:100%;min-height:48px;border:1px solid var(--line);border-radi
 .numeros .falta{background:var(--faltaf)}
 .tres>:first-child{grid-column:1/-1}
 .colunas{display:grid;gap:0 48px}
-.forma{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
+.forma{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
 .forma i{display:block;height:14px;border-radius:4px;background:var(--rosa)}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 nav div{display:grid;grid-template-columns:repeat(4,1fr);padding-inline:6px!important}
@@ -110,7 +122,9 @@ fieldset label:has(:focus-visible){outline:3px solid var(--link);outline-offset:
 .erro{color:var(--link);font-weight:600;margin-top:12px}
 .erro:empty{display:none}
 #aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 16px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
-#aviso button{font-weight:700;text-decoration:underline}
+body:has(#aviso:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#aviso{pointer-events:none}
+#aviso button{pointer-events:auto;font-weight:700;text-decoration:underline}
 @media(min-width:700px){dialog{margin:auto;border-radius:22px}.heroi{grid-template-columns:1fr 1.6fr;align-items:end}.somames{grid-column:1/-1}.numeros{grid-template-columns:repeat(3,1fr)}.tres>:first-child{grid-column:auto}.colunas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
@@ -139,7 +153,7 @@ fieldset label:has(:focus-visible){outline:3px solid var(--link);outline-offset:
 <script>
 {
 const FUSO = 'Europe/Lisbon';
-const FORMAS = ['MB WAY', 'Dinheiro', 'Multibanco', 'Transferência', 'Cartão', 'Outro'];
+const FORMAS = ['Dinheiro', 'MB WAY', 'Transferência IBAN', 'Multibanco', 'Cartão', 'Outro'];
 const FILTROS = [['todas', 'Todas'], ['registar', 'Por registar'], ['falta', 'Falta receber'], ['pago', 'Pagas'], ['faltou', 'Faltas'], ['ocultas', 'Ocultas']];
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -156,12 +170,17 @@ const mais = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOS
 const segunda = d => mais(d, -((new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7));
 const maisMes = (m, n) => { const [a, b] = m.split('-').map(Number); return new Date(Date.UTC(a, b - 1 + n, 1)).toISOString().slice(0, 7); };
 const soma = (l, f) => l.reduce((s, x) => s + f(x), 0);
+/* Etiqueta com ícone, nome e cor próprios de cada forma; aceita um valor ao lado. */
+const ICONES = ['<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.200"/>', '<path d="M7 3h10v18H7zM11 18h2"/>', '<path d="M4 9l8-5 8 5zM6 9v8M12 9v8M18 9v8M4 20h16"/>'];
+const nomeForma = f => f === 'Transferência IBAN' ? 'IBAN' : f;
+const selo = (f, v) => { const i = FORMAS.indexOf(f); return '<span class="fp fp' + i + '">' + (ICONES[i] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONES[i] + '</svg>' : '') + esc(nomeForma(f)) + (v ? ' ' + euros(v) : '') + '</span>'; };
+const porForma = l => FORMAS.map(f => [f, soma(l.filter(p => p.forma === f), p => cent(p.valor))]).filter(x => x[1]);
 const quem = e => String(e).split('@')[0];
 const iniciais = n => { const p = n.split(' ').filter(x => /^\p{L}/u.test(x)); return ((p[0] || '?')[0] + (p.length > 1 ? p.at(-1)[0] : '')).toUpperCase(); };
 const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 
-let dia = hoje(), aba = 'resumo', modo = 'dia', filtro = 'todas';
-let eventos = null, valores = { consultas: [], pagamentos: [], historico: [], planilha: '' };
+let dia = hoje(), aba = 'resumo', modo = 'dia', filtro = 'todas', formaVista = '';
+let eventos = null, valores = { consultas: [], pagamentos: [], historico: [], contactos: [], mensagens: [], modelo: '', planilha: '' };
 let pedido = 0, versao = 0, aberta = null, tempoAviso, focar = false;
 const mes = () => dia.slice(0, 7);
 
@@ -210,6 +229,60 @@ const consultas = () => (eventos || []).filter(e => e.hora).map(e => {
 const daFicha = c => ({ chave: c.chave, nome: c.paciente, detalhe: c.descricao || '', data: c.data, hora: '', fim: '', local: '', titulo: c.paciente, s: situacao(c) });
 const achar = chave => consultas().find(e => e.chave === chave) || (ficha(chave) ? daFicha(ficha(chave)) : null);
 
+/* ---------- WhatsApp ---------- */
+const MODELO = 'Olá, {nome}! Lembramos a sua consulta {dia}, às {hora}. Se não puder vir, avise-nos por aqui, por favor. Obrigado.';
+const BALAO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19z"/></svg>';
+/* Telefone guardado no app; se não houver, o que estiver escrito na marcação. */
+function telDe(nome, titulo) {
+  const c = valores.contactos.find(x => x.chave === simples(nome));
+  if (c) return c.telefone;
+  const t = String(titulo || '').replace(/[\s.]/g, '').match(/(?<!\d)(?:\+?351)?(9\d{8})(?!\d)/);
+  return t ? '351' + t[1] : '';
+}
+/* 9 dígitos começados por 9 são de Portugal; os outros precisam de + e indicativo. */
+function lerTelefone(t) {
+  t = t.replace(/[\s().-]/g, '').replace(/^00/, '+');
+  if (!t) return '';
+  if (/^9\d{8}$/.test(t)) return '351' + t;
+  if (/^\+[1-9]\d{7,14}$/.test(t)) return t.slice(1);
+  throw new Error('Escreva os 9 dígitos do telemóvel ou, se for de outro país, comece por + e o indicativo.');
+}
+const quandoE = d => (d === hoje() ? 'hoje, ' : d === mais(hoje(), 1) ? 'amanhã, ' : 'de ') + fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
+const textoMsg = (e, modelo) => (modelo || valores.modelo || MODELO).replace(/\{(nome|dia|hora|local)\}/g, (x, k) => ({ nome: e.nome, dia: quandoE(e.data), hora: e.hora, local: e.local.split('\n')[0] })[k]);
+/* A hora entra na chave: uma consulta remarcada volta a pedir mensagem. */
+const chaveMsg = e => e.chave + '|' + e.data + ' ' + e.hora;
+const msgDe = e => valores.mensagens.find(m => m.chave === chaveMsg(e));
+const paraAvisar = d => consultas().filter(e => e.data === d && !['ocultas', 'faltou'].includes(e.s.tipo)).sort(porHora);
+function botaoZap(e) {
+  const tel = telDe(e.nome, e.titulo);
+  return tel ? '<a class="zap' + (msgDe(e) ? ' feita' : '') + '" target="_blank" rel="noopener" data-zap="' + esc(e.chave) + '" href="https://wa.me/' + esc(tel) + '?text=' + encodeURIComponent(textoMsg(e)) + '" aria-label="' + esc('WhatsApp para ' + e.nome) + '">' + BALAO + (msgDe(e) ? 'Repetir' : 'Enviar') + '</a>' :
+    '<button class="txt" data-tel="' + esc(e.nome) + '" data-titulo="' + esc(e.titulo) + '">Pôr telefone</button>';
+}
+function abrirMensagens() {
+  const l = paraAvisar(dia);
+  aberta = { tipo: 'mensagens' };
+  $('folha').innerHTML = topo('Mensagens do dia', maiuscula(fmt(dia, { weekday: 'long', day: 'numeric', month: 'long' }))) +
+    (l.length ? '<div class="balao">' + esc(textoMsg(l[0])) + '</div>' : '') + '<button class="txt" data-modelo>Mudar o texto</button>' +
+    l.map(e => { const m = msgDe(e), t = telDe(e.nome, e.titulo); return '<div class="linha"><time>' + esc(e.hora) + '</time><span><strong>' + esc(e.nome) + '</strong><small>' + esc(m ? 'Aberta às ' + m.em.slice(11) + ' por ' + quem(m.por) : t ? '+' + t : 'Sem telefone') + '</small></span>' + botaoZap(e) + '</div>'; }).join('') +
+    '<p class="nota" style="padding-top:12px">O WhatsApp abre na conversa do paciente com o texto pronto. Falta só tocar em enviar.</p>';
+  mostrar();
+}
+function abrirTelefone(nome, titulo) {
+  const volta = aberta && aberta.tipo === 'mensagens' ? abrirMensagens : null, t = telDe(nome, titulo);
+  aberta = { tipo: 'telefone', nome, volta };
+  $('folha').innerHTML = topo('Telefone', nome) + '<form id="ft" novalidate><label class="c">Telemóvel com WhatsApp<input id="ttel" type="tel" autocomplete="off" placeholder="9 dígitos, ou + e indicativo" value="' + (t ? '+' + esc(t) : '') + '"></label>' +
+    '<p class="nota" style="padding-top:10px">Fica guardado para as próximas consultas.</p>' + erroP + '<button class="cheio">Guardar telefone</button></form>';
+  mostrar();
+}
+function abrirModelo() {
+  const e = paraAvisar(dia)[0] || { nome: 'Nome do paciente', data: dia, hora: '10:00', local: '' };
+  aberta = { tipo: 'modelo', e, volta: abrirMensagens };
+  $('folha').innerHTML = topo('Texto da mensagem', 'Vale para as duas contas') + '<form id="fx" novalidate><label class="c">Mensagem<textarea id="xtexto" maxlength="1000">' + esc(valores.modelo || MODELO) + '</textarea></label>' +
+    '<p class="nota" style="padding-top:8px">O app troca {nome}, {dia}, {hora} e {local} pelos dados de cada consulta.</p><div class="balao" id="xver"></div>' + erroP + '<button class="cheio">Guardar texto</button></form>';
+  verModelo(); mostrar();
+}
+const verModelo = () => { if ($('xtexto')) $('xver').textContent = textoMsg(aberta.e, $('xtexto').value); };
+
 function render() {
   const cs = consultas(), doMes = cs.filter(e => e.data.startsWith(mes()));
   const agenda = aba === 'agenda', semana = agenda && modo === 'dia';
@@ -226,8 +299,8 @@ function render() {
   $('modos').hidden = !agenda;
   $('nova').hidden = !agenda;
   $('modos').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === modo));
-  $('chips').hidden = !agenda || semana;
-  $('chips').innerHTML = FILTROS.filter(f => !['ocultas', 'faltou'].includes(f[0]) || filtro === f[0] || doMes.some(e => e.s.tipo === f[0]))
+  $('chips').hidden = aba !== 'recebidos' && (!agenda || semana);
+  $('chips').innerHTML = aba === 'recebidos' ? ['', ...FORMAS].map(f => '<button data-forma="' + f + '" aria-pressed="' + (f === formaVista) + '">' + (f || 'Todas') + '</button>').join('') : FILTROS.filter(f => !['ocultas', 'faltou'].includes(f[0]) || filtro === f[0] || doMes.some(e => e.s.tipo === f[0]))
     .map(f => '<button data-filtro="' + f[0] + '" aria-pressed="' + (filtro === f[0]) + '">' + f[1] + '</button>').join('');
   if (!eventos) return;
   const q = simples($('busca').value);
@@ -245,7 +318,7 @@ function heroi() {
   const m = mes(), n = Number(ultimoDia(m).slice(8));
   const ds = Array.from({ length: n }, (_, i) => m + '-' + String(i + 1).padStart(2, '0')).map(d => [d, recebidoEm(d)]);
   const max = Math.max(1, ...ds.map(x => x[1])), atual = Number(dia.slice(8));
-  return '<div class="heroi"><div><p>' + esc(dia === hoje() ? 'Recebido hoje' : 'Recebido em ' + fmt(dia, { day: 'numeric', month: 'long' })) + '</p><p class="total">' + (eventos ? euros(recebidoEm(dia)) : '–') + '</p></div><div class="dias">' +
+  return '<div class="heroi"><div><p>' + esc(dia === hoje() ? 'Recebido hoje' : 'Recebido em ' + fmt(dia, { day: 'numeric', month: 'long' })) + '</p><p class="total">' + (eventos ? euros(recebidoEm(dia)) : '–') + '</p><div class="fps">' + porForma(valores.pagamentos.filter(p => p.data === dia)).map(x => selo(x[0], x[1])).join('') + '</div></div><div class="dias">' +
     ds.map((x, i) => '<button data-dia="' + x[0] + '" aria-pressed="' + (x[0] === dia) + '" aria-label="' + esc(fmt(x[0], { day: 'numeric', month: 'long' }) + ', ' + euros(x[1])) + '"><i style="height:' + Math.max(3, Math.round(x[1] / max * 90)) + 'px"></i><span>' +
       (i + 1 === atual || ([1, 5, 10, 15, 20, 25, 30].includes(i + 1) && Math.abs(i + 1 - atual) > 1) ? i + 1 : '') + '</span></button>').join('') +
     '</div><div class="somames"><span>Total de ' + esc(nomeMes(m)) + '</span><b>' + (eventos ? euros(recebidoEm(m)) : '–') + '</b></div></div>';
@@ -276,7 +349,7 @@ function faixaSemana(cs) {
   }).join('') + '</div>';
 }
 const linhaConsulta = (e, comDia) => '<button class="linha" data-chave="' + esc(e.chave) + '"><time>' + esc(e.hora) + '<small>' + esc(comDia ? curto(e.data) : e.fim) + '</small></time><span><strong>' + esc(e.nome) + '</strong>' +
-  (e.detalhe ? '<small>' + esc(e.detalhe) + '</small>' : '') + '</span>' + etiqueta(e.s) + '</button>';
+  (e.detalhe ? '<small>' + esc(e.detalhe) + '</small>' : '') + (e.s.pags.length ? '<span class="fps">' + porForma(e.s.pags).map(x => selo(x[0])).join('') + '</span>' : '') + '</span>' + etiqueta(e.s) + '</button>';
 const notaDia = n => '<p class="nota">' + esc(n.titulo) + ' (dia todo)</p>';
 const porHora = (a, b) => a.hora.localeCompare(b.hora);
 
@@ -286,6 +359,8 @@ function vistaDia(cs) {
   let html = '<h2 class="dia">' + esc(dia === hoje() ? 'Hoje, ' + fmt(dia, { weekday: 'long', day: 'numeric' }) : maiuscula(fmt(dia, { weekday: 'long', day: 'numeric', month: 'long' }))) + '</h2>' +
     '<p class="nota">' + [plural(l.length, 'consulta', 'consultas'), rec && euros(rec) + ' recebidos', reg && reg + ' por registar'].filter(Boolean).join(' · ') + '</p>' + eventos.filter(e => !e.hora && e.data === dia).map(notaDia).join('');
   if (!l.length) return html + '<p class="vazio">Dia livre.</p>';
+  const av = paraAvisar(dia), abertas = av.filter(msgDe).length;
+  if (av.length) html += '<button class="zap todas" data-mensagens>' + BALAO + 'Mensagens do dia' + (abertas ? ' (' + abertas + ' de ' + av.length + ')' : '') + '</button>';
   let marcado = dia !== hoje();
   const agora = '<div class="agora">' + horaAgora() + '</div>';
   l.forEach(e => { if (!marcado && e.hora > horaAgora()) { html += agora; marcado = true; } html += linhaConsulta(e); });
@@ -307,11 +382,12 @@ function pacientes() {
   const de = nome => { const k = simples(nome); if (!m.has(k)) m.set(k, { k, nome, pago: 0, falta: 0, faltas: 0, tel: '', pags: [], itens: new Map() }); return m.get(k); };
   const por = e => { const p = de(e.nome); if (!p.itens.has(e.chave)) { p.itens.set(e.chave, e); p.falta += e.s.falta; if (e.s.tipo === 'faltou') p.faltas++; } return p; };
   consultas().filter(e => e.s.tipo !== 'ocultas').forEach(e => {
-    const p = por(e), t = e.titulo.replace(/[\s.]/g, '').match(/(?<!\d)(?:\+?351)?(9\d{8})(?!\d)/);
-    if (t) p.tel = t[1];
+    const p = por(e);
+    p.tel = p.tel || telDe(e.nome, e.titulo);
   });
   valores.consultas.filter(c => c.estado !== 'ignorar').forEach(c => por(daFicha(c)));
   valores.pagamentos.forEach(x => { const p = de(pacienteDe(x)); p.pago += cent(x.valor); p.pags.push(x); });
+  m.forEach(p => { p.tel = p.tel || telDe(p.nome); });
   return [...m.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
 }
 const linhaPaciente = p => '<button class="linha av" data-paciente="' + esc(p.k) + '"><span class="ini" aria-hidden="true">' + esc(iniciais(p.nome)) + '</span><span><strong>' + esc(p.nome) + '</strong><small>' +
@@ -321,19 +397,19 @@ function vistaPacientes(q) {
   return l.length ? '<p class="nota" style="padding-top:12px">' + plural(l.length, 'paciente', 'pacientes') + ', com os totais de sempre</p>' + l.map(linhaPaciente).join('') : '<p class="vazio">Nenhum paciente encontrado.</p>';
 }
 const linhaPag = (p, nome) => '<button class="linha duas" data-pag="' + esc(p.id) + '"><span><strong>' + (nome ? esc(pacienteDe(p)) : euros(cent(p.valor))) + '</strong><small>' +
-  esc([curto(p.data), p.forma, p.nota, 'por ' + quem(p.por)].filter(Boolean).join(' · ')) + '</small></span>' + (nome ? '<span class="et pago">' + euros(cent(p.valor)) + '</span>' : '<span class="txt">Corrigir</span>') + '</button>';
+  esc([curto(p.data), p.nota, 'por ' + quem(p.por)].filter(Boolean).join(' · ')) + '</small><span class="fps">' + selo(p.forma) + '</span></span>' + (nome ? '<span class="et pago">' + euros(cent(p.valor)) + '</span>' : '<span class="txt">Corrigir</span>') + '</button>';
 const recentes = l => l.slice().sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em));
 function vistaRecebidos(q) {
-  const l = recentes(valores.pagamentos.filter(p => p.data.startsWith(mes()) && simples(pacienteDe(p)).includes(q)));
+  const l = recentes(valores.pagamentos.filter(p => p.data.startsWith(mes()) && (!formaVista || p.forma === formaVista) && simples(pacienteDe(p)).includes(q)));
   const lig = /^https:/.test(valores.planilha) ? '<p style="padding:14px 0"><a class="txt" target="_blank" rel="noopener" href="' + esc(valores.planilha) + '">Abrir a planilha com todos os valores</a></p>' : '';
   if (!l.length) return '<p class="vazio">Nenhum valor recebido para mostrar.</p>' + lig;
-  const f = FORMAS.map(f => [f, soma(l.filter(p => p.forma === f), p => cent(p.valor))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const f = porForma(l).sort((a, b) => b[1] - a[1]);
   const dias = [...new Set(l.map(p => p.data))];
   return '<div class="colunas"><section>' + dias.map(d => {
     const x = l.filter(p => p.data === d);
-    return '<h2 class="dia diat"><span>' + esc(d === hoje() ? 'Hoje, ' + fmt(d, { weekday: 'long', day: 'numeric' }) : maiuscula(fmt(d, { weekday: 'long', day: 'numeric' }))) + '</span><b>' + euros(soma(x, p => cent(p.valor))) + '</b></h2>' + x.map(p => linhaPag(p, true)).join('');
-  }).join('') + '</section><section><div class="fecho"><span>' + (q ? 'Total da procura' : 'Total de ' + esc(nomeMes(mes()))) + '</span><b>' + euros(soma(l, p => cent(p.valor))) + '</b></div>' +
-    f.map(x => '<div class="forma"><span>' + x[0] + '</span><i style="width:' + Math.max(2, x[1] / f[0][1] * 100) + '%"></i><b>' + euros(x[1]) + '</b></div>').join('') + lig + '</section></div>';
+    return '<h2 class="dia diat"><span>' + esc(d === hoje() ? 'Hoje, ' + fmt(d, { weekday: 'long', day: 'numeric' }) : maiuscula(fmt(d, { weekday: 'long', day: 'numeric' }))) + '</span><b>' + euros(soma(x, p => cent(p.valor))) + '</b></h2><div class="fps">' + porForma(x).map(y => selo(y[0], y[1])).join('') + '</div>' + x.map(p => linhaPag(p, true)).join('');
+  }).join('') + '</section><section><div class="fecho"><span>' + (q ? 'Total da procura' : 'Total de ' + esc(nomeMes(mes()))) + (formaVista ? ', ' + esc(formaVista) : '') + '</span><b>' + euros(soma(l, p => cent(p.valor))) + '</b></div>' +
+    f.map(x => '<div class="forma"><span>' + selo(x[0]) + '</span><i style="width:' + Math.max(2, x[1] / f[0][1] * 100) + '%"></i><b>' + euros(x[1]) + '</b></div>').join('') + lig + '</section></div>';
 }
 
 /* ---------- Folhas ---------- */
@@ -359,8 +435,8 @@ function abrirConsulta(e) {
     '<label class="c">' + (trat ? 'Valor total' : 'Valor da consulta') + ' (€)<input id="fvalor" class="grande" inputmode="decimal" autocomplete="off" placeholder="0" value="' + (valor === null ? '' : campo(valor)) + '"></label>' +
     '<fieldset><legend>Pagamento</legend><div class="seg">' + [['tudo', s.pago ? 'Pagou o resto' : 'Pagou tudo'], ['parte', 'Pagou parte'], ['nao', quitada ? 'Nada novo' : 'Ainda não']].map(x => '<label><input type="radio" name="como" value="' + x[0] + '"' + (x[0] === como ? ' checked' : '') + '>' + x[1] + '</label>').join('') + '</div></fieldset>' +
     '<label class="c" id="cparte">Recebido agora (€)<input id="frec" inputmode="decimal" autocomplete="off" placeholder="0"></label>' +
-    '<div id="cpag">' + formas(ult ? ult.forma : FORMAS[0]) + dataNota(hoje(), '') + '</div>' + erroP + '<button class="cheio" id="fok"></button></form>' +
-    (e.novo ? '' : '<div class="extra">' + (e.hora && !e.repete ? '<button class="txt" data-remarcar>Remarcar</button>' : '') + '<button class="txt" data-nome>Corrigir nome</button>' +
+    '<div id="cpag">' + formas(ult ? ult.forma : '') + dataNota(hoje(), '') + '</div>' + erroP + '<button class="cheio" id="fok"></button></form>' +
+    (e.novo ? '' : '<div class="extra">' + (e.hora ? botaoZap(e).replace(/class="zap[^"]*"/, 'class="txt"').replace(/(Enviar|Repetir)<\/a>$/, 'WhatsApp</a>').replace(/<svg.*?<\/svg>/, '') : '') + (e.hora && !e.repete ? '<button class="txt" data-remarcar>Remarcar</button>' : '') + '<button class="txt" data-nome>Corrigir nome</button>' +
       [['faltou', 'Faltou', 'Afinal veio'], ['isento', 'Sem cobrança', 'Voltar a cobrar'], ['ignorar', trat ? 'Remover tratamento' : 'Não é consulta', 'Mostrar na agenda']].filter(x => !trat || x[0] === 'ignorar')
         .map(x => '<button class="txt" data-estado="' + (s.estado === x[0] ? '' : x[0]) + '">' + (s.estado === x[0] ? x[2] : x[1]) + '</button>').join('') +
       '<button class="txt" data-paciente="' + esc(simples(e.nome)) + '">Ver paciente</button></div>');
@@ -368,6 +444,8 @@ function abrirConsulta(e) {
 }
 /* Mostra só os campos precisos e diz no botão o que vai ser gravado. */
 function ajustarForm() {
+  const f = document.querySelector('[name=forma]:checked');
+  if (f) $('fnota').placeholder = f.value === 'Transferência IBAN' ? 'Quem transferiu' : 'Opcional';
   if (!$('fv')) return;
   const como = document.querySelector('[name=como]:checked').value;
   $('ferro').textContent = '';
@@ -375,7 +453,7 @@ function ajustarForm() {
   let t = como === 'nao' ? 'Guardar valor' : 'Registar recebimento';
   try {
     const v = lerEuros($('fvalor').value), r = como === 'parte' ? cent(lerEuros($('frec').value)) : como === 'tudo' && v !== null ? cent(v) - aberta.e.s.pago : 0;
-    if (r > 0) t = 'Registar ' + euros(r);
+    if (r > 0) t = 'Registar ' + euros(r) + (f ? ' · ' + nomeForma(f.value) : '');
   } catch (e) { /* o erro aparece ao guardar */ }
   $('fok').textContent = t;
 }
@@ -385,7 +463,7 @@ function abrirPag(id) {
   aberta = { tipo: 'pag', p };
   $('folha').innerHTML = topo('Corrigir recebimento', pacienteDe(p)) + '<form id="fp" novalidate><label class="c">Valor recebido (€)<input id="frec" class="grande" inputmode="decimal" autocomplete="off" value="' + campo(cent(p.valor)) + '"></label>' +
     formas(p.forma) + dataNota(p.data, p.nota) + erroP + '<button class="cheio">Guardar correção</button></form><div class="extra"><button class="txt" data-anular="' + esc(p.id) + '">Anular este recebimento</button></div>';
-  mostrar();
+  ajustarForm(); mostrar();
 }
 function abrirPaciente(k) {
   const p = pacientes().find(x => x.k === k);
@@ -393,9 +471,9 @@ function abrirPaciente(k) {
   aberta = { tipo: 'paciente', p };
   const itens = [...p.itens.values()].sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
   const msg = 'Olá, ' + p.nome.split(' ')[0] + '. Lembramos que há um valor de ' + euros(p.falta) + ' por regularizar. Obrigado.';
-  $('folha').innerHTML = topo(p.nome, [p.tel, p.faltas && plural(p.faltas, 'falta', 'faltas')].filter(Boolean).join(' · ')) +
+  $('folha').innerHTML = topo(p.nome, [p.tel && '+' + p.tel, p.faltas && plural(p.faltas, 'falta', 'faltas')].filter(Boolean).join(' · ')) +
     '<div class="numeros" style="grid-template-columns:1fr 1fr"><div>Recebido<b>' + euros(p.pago) + '</b></div><div' + (p.falta ? ' class="falta"' : '') + '>Falta<b>' + euros(p.falta) + '</b></div></div>' +
-    '<div class="extra"><button class="txt" data-trat>Novo tratamento</button>' + (p.tel ? '<a class="txt" target="_blank" rel="noopener" href="https://wa.me/351' + p.tel + (p.falta ? '?text=' + encodeURIComponent(msg) : '') + '">' + (p.falta ? 'Lembrar no WhatsApp' : 'Abrir WhatsApp') + '</a>' : '') + '</div>' +
+    '<div class="extra"><button class="txt" data-trat>Novo tratamento</button>' + (p.tel ? '<a class="txt" target="_blank" rel="noopener" href="https://wa.me/' + esc(p.tel) + (p.falta ? '?text=' + encodeURIComponent(msg) : '') + '">' + (p.falta ? 'Cobrar no WhatsApp' : 'Abrir WhatsApp') + '</a>' : '') + '<button class="txt" data-tel="' + esc(p.nome) + '" data-titulo="' + esc(p.tel) + '">' + (p.tel ? 'Mudar telefone' : 'Pôr telefone') + '</button></div>' +
     '<h3 class="dia">Consultas e tratamentos</h3>' + itens.map(e => '<button class="linha duas" data-chave="' + esc(e.chave) + '"><span><strong>' + esc(e.chave.startsWith('trat:') ? e.detalhe || 'Tratamento' : 'Consulta') + '</strong><small>' + esc(fmt(e.data, { day: 'numeric', month: 'short', year: 'numeric' }) + (e.hora ? ', ' + e.hora : '')) + '</small></span>' + etiqueta(e.s) + '</button>').join('') +
     '<h3 class="dia">Recebimentos</h3>' + (p.pags.length ? recentes(p.pags).map(x => linhaPag(x)).join('') : '<p class="nota">Ainda nenhum.</p>');
   mostrar();
@@ -450,7 +528,7 @@ const erroDe = e => e && e.message ? e.message.replace(/^(Error|Exception):\s*/,
 async function enviar(fn) {
   const bts = [...$('folha').querySelectorAll('button:not([data-fechar])')];
   bts.forEach(b => b.disabled = true);
-  try { await fn(); $('dlg').close(); }
+  try { const seguir = await fn(); if (seguir) seguir(); else $('dlg').close(); }
   catch (e) { if ($('ferro')) $('ferro').textContent = erroDe(e); else avisar(erroDe(e)); }
   finally { bts.forEach(b => b.disabled = false); }
 }
@@ -463,7 +541,9 @@ async function gravar(nome, ...args) {
 const guardarFicha = (e, muda) => gravar('guardar', JSON.stringify({ chave: e.chave, paciente: e.nome, data: e.data, valor: e.s.valor === null ? null : e.s.valor / 100, estado: e.s.estado, descricao: e.chave.startsWith('trat:') ? e.detalhe : '', ...muda }));
 const escolhas = () => {
   if (!$('fdata').value) throw new Error('Escolha a data do recebimento.');
-  return { data: $('fdata').value, forma: document.querySelector('[name=forma]:checked').value, nota: $('fnota').value.trim() };
+  const f = document.querySelector('[name=forma]:checked');
+  if (!f) throw new Error('Escolha a forma de pagamento: dinheiro, MB WAY, IBAN ou outra.');
+  return { data: $('fdata').value, forma: f.value, nota: $('fnota').value.trim() };
 };
 
 const envios = {
@@ -499,6 +579,17 @@ const envios = {
     const mover = async (d, h) => { await gravar('remarcar', e.chave, d, h); irPara(d, true); };
     await mover(d, h);
     avisar('Remarcada para ' + curto(d) + ', ' + h, () => mover(e.data, e.hora));
+  },
+  async ft() {
+    await gravar('guardarTelefone', simples(aberta.nome), aberta.nome, lerTelefone($('ttel').value));
+    avisar('Telefone guardado');
+    return aberta.volta;
+  },
+  async fx() {
+    if (!$('xtexto').value.includes('{nome}')) throw new Error('Mantenha {nome} no texto, para identificar o paciente.');
+    await gravar('guardarModelo', $('xtexto').value);
+    avisar('Texto guardado');
+    return aberta.volta;
   },
   async fm() {
     const n = $('mnome').value.trim();
@@ -542,8 +633,14 @@ $('seg').onclick = () => passo(1);
 $('hj').onclick = () => { focar = true; irPara(hoje()); };
 $('nova').onclick = abrirNova;
 $('busca').oninput = render;
-$('dlg').addEventListener('input', ajustarForm);
+$('dlg').addEventListener('input', () => { ajustarForm(); verModelo(); });
 document.addEventListener('click', ev => {
+  const z = ev.target.closest('[data-zap]');
+  if (z) { // o link abre o WhatsApp; aqui só se regista quem abriu
+    const e = achar(z.dataset.zap), lista = aberta && aberta.tipo === 'mensagens';
+    gravar('mensagemAberta', chaveMsg(e), e.nome).then(() => { if (lista && aberta && aberta.tipo === 'mensagens' && $('dlg').open) { const y = $('dlg').scrollTop; abrirMensagens(); $('dlg').scrollTop = y; } }, x => avisar(erroDe(x)));
+    return;
+  }
   const b = ev.target.closest('button');
   if (!b) { if (ev.target === $('dlg')) $('dlg').close(); return; }
   const d = b.dataset;
@@ -551,6 +648,7 @@ document.addEventListener('click', ev => {
   else if (d.ir) { aba = 'agenda'; modo = 'mes'; filtro = d.ir; $('busca').value = ''; render(); scrollTo(0, 0); }
   else if (d.modo) { modo = d.modo; focar = true; $('busca').value = ''; filtro = 'todas'; render(); }
   else if (d.filtro) { filtro = d.filtro; render(); }
+  else if ('forma' in d) { formaVista = d.forma; render(); }
   else if (d.dia) irPara(d.dia);
   else if (d.mes) { irMes(d.mes); scrollTo(0, 0); }
   else if (d.chave) { const e = achar(d.chave); if (e) abrirConsulta(e); }
@@ -558,6 +656,9 @@ document.addEventListener('click', ev => {
   else if (d.pag) abrirPag(d.pag);
   else if ('fechar' in d) $('dlg').close();
   else if ('trat' in d) abrirConsulta({ novo: true, chave: 'trat:' + crypto.randomUUID(), nome: aberta.p.nome, detalhe: '', data: hoje(), hora: '', local: '', s: { valor: null, pago: 0, pags: [], estado: '', tipo: 'futura', falta: 0 } });
+  else if ('mensagens' in d) abrirMensagens();
+  else if ('modelo' in d) abrirModelo();
+  else if ('tel' in d) abrirTelefone(d.tel, d.titulo);
   else if ('remarcar' in d) abrirRemarcar();
   else if ('nome' in d) abrirNome();
   else if (d.anular) enviar(async () => { await gravar('anular', d.anular, true); avisar('Recebimento anulado', () => gravar('anular', d.anular, false)); });

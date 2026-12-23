@@ -12,10 +12,13 @@ var FUSO = 'Europe/Lisbon';
 var ABAS = {
   Consultas: ['chave', 'paciente', 'data', 'valor', 'estado', 'por', 'em', 'descricao'],
   Pagamentos: ['id', 'chave', 'paciente', 'data', 'valor', 'forma', 'nota', 'por', 'em', 'anulado'],
-  Historico: ['em', 'por', 'acao', 'paciente', 'detalhe']
+  Historico: ['em', 'por', 'acao', 'paciente', 'detalhe'],
+  Contactos: ['chave', 'paciente', 'telefone', 'por', 'em'],
+  Mensagens: ['chave', 'paciente', 'por', 'em'],
+  Config: ['chave', 'texto']
 };
 var ESTADOS = ['', 'isento', 'faltou', 'ignorar'];
-var FORMAS = ['MB WAY', 'Dinheiro', 'Multibanco', 'Transferência', 'Cartão', 'Outro'];
+var FORMAS = ['Dinheiro', 'MB WAY', 'Transferência IBAN', 'Multibanco', 'Cartão', 'Outro'];
 
 /** Executar UMA vez no editor. Repetir não apaga nada. */
 function configurar() {
@@ -150,6 +153,38 @@ function remarcar(chave, dia, hora) {
   });
 }
 
+/** Guarda o telefone de um paciente, só dígitos e com indicativo do país. */
+function guardarTelefone(chave, paciente, telefone) {
+  exigirAcesso_();
+  if (!chave || !paciente) throw new Error('Paciente inválido.');
+  if (!/^(\d{8,15})?$/.test(telefone)) throw new Error('Telefone inválido.');
+  return comTrava_(function () {
+    gravar_('Contactos', { chave: chave, paciente: paciente, telefone: telefone, por: emailAtual_(), em: agora_() });
+    return JSON.stringify(valores_());
+  });
+}
+
+/** Regista que a conversa foi aberta; o envio em si é feito no WhatsApp. */
+function mensagemAberta(chave, paciente) {
+  exigirAcesso_();
+  if (!chave || !paciente) throw new Error('Consulta inválida.');
+  return comTrava_(function () {
+    gravar_('Mensagens', { chave: chave, paciente: paciente, por: emailAtual_(), em: agora_() });
+    return JSON.stringify(valores_());
+  });
+}
+
+/** Muda o texto usado nas mensagens, para as duas contas. */
+function guardarModelo(texto) {
+  exigirAcesso_();
+  texto = String(texto).trim();
+  if (!texto || texto.length > 1000) throw new Error('Escreva uma mensagem com até 1000 letras.');
+  return comTrava_(function () {
+    gravar_('Config', { chave: 'mensagem', texto: texto });
+    return JSON.stringify(valores_());
+  });
+}
+
 /** Marca uma consulta nova no Google Agenda. */
 function marcar(texto) {
   exigirAcesso_();
@@ -252,7 +287,13 @@ function ler_(nome) {
 function valores_() {
   return {
     consultas: ler_('Consultas').filter(function (c) { return c.chave; }),
-    pagamentos: ler_('Pagamentos').filter(function (p) { return p.id && !p.anulado; }),
+    pagamentos: ler_('Pagamentos').filter(function (p) { return p.id && !p.anulado; }).map(function (p) {
+      if (p.forma === 'Transferência') p.forma = 'Transferência IBAN'; // nome usado na primeira versão
+      return p;
+    }),
+    contactos: ler_('Contactos').map(function (c) { return { chave: c.chave, telefone: String(c.telefone) }; }),
+    mensagens: ler_('Mensagens'),
+    modelo: (ler_('Config').filter(function (c) { return c.chave === 'mensagem'; })[0] || { texto: '' }).texto,
     historico: ler_('Historico').slice(-40).reverse(),
     planilha: SpreadsheetApp.openById(prop_('PLANILHA')).getUrl()
   };
