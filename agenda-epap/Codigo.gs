@@ -5,9 +5,10 @@
  * planilha Google. O app roda com a conta de quem o abre, então só entra quem
  * está em PESSOAS e tem a planilha partilhada (feito por configurar()).
  */
+// foto é opcional: imagem quadrada pequena em data:image/jpeg;base64,...
 var PESSOAS = [
-  { nome: 'Pessoa 1', email: 'PRIMEIRO_EMAIL@gmail.com' },
-  { nome: 'Pessoa 2', email: 'SEGUNDO_EMAIL@gmail.com' }
+  { nome: 'Pessoa 1', email: 'PRIMEIRO_EMAIL@gmail.com', foto: '' },
+  { nome: 'Pessoa 2', email: 'SEGUNDO_EMAIL@gmail.com', foto: '' }
 ];
 var NOME_AGENDA = 'Consultas EPAP';
 var FUSO = 'Europe/Lisbon';
@@ -77,7 +78,7 @@ function perfil() {
   return JSON.stringify({
     eu: emailAtual_(),
     temPin: !!pinGuardado_(),
-    pessoas: PESSOAS.map(function (p) { return { nome: p.nome, email: p.email.toLowerCase() }; })
+    pessoas: PESSOAS.map(function (p) { return { nome: p.nome, email: p.email.toLowerCase(), foto: p.foto || '' }; })
   });
 }
 

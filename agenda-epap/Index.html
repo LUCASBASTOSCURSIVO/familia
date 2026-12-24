@@ -96,12 +96,14 @@ body:not(.fora) #login{display:none}
 .lb #entrada>p:first-child{padding-top:28px}
 .perfis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:-46px 0 6px}
 .perfis button{border-radius:20px;padding:18px 10px 16px;background:var(--soft);display:grid;justify-items:center;gap:10px;font-weight:700;font-size:17px;line-height:1.2;box-shadow:0 14px 30px -12px #2b142080}
-.perfis .ini{width:60px;height:60px;font-size:22px;background:var(--bg)}
+.perfis .ini{width:76px;height:76px;font-size:26px;background:var(--bg)}
 .perfis [aria-pressed=true]{background:#2b1420;color:#fff}.perfis [aria-pressed=true] .ini{background:var(--rosa);color:#fff}
 #login label{display:block;font-size:15px;font-weight:600;margin-top:18px}
 #login input{margin-top:6px;min-height:72px;font-size:38px;font-weight:700;text-align:center;letter-spacing:.35em}
 #login .cheio{width:100%;margin-top:16px;min-height:56px;font-size:17px}
 #login p{margin-top:10px}
+.ini img,#conta img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.perfis button{align-content:center}
 #conta{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:#ffffff2e;font-size:15px;font-weight:700}
 .fp{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:7px;padding:2px 8px;background:var(--soft);color:var(--ink);white-space:nowrap}
 .fp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -280,11 +282,12 @@ const achar = chave => consultas().find(e => e.chave === chave) || (ficha(chave)
 
 /* ---------- Login ---------- */
 const BLOQUEAR_MIN = 5;
+const retrato = p => /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(p.foto || '') ? '<img src="' + esc(p.foto) + '" alt="">' : esc(iniciais(p.nome.replace(/^Dra?\.\s*/, '')));
 const eu = () => conta.pessoas.find(p => p.email === conta.eu) || { nome: '', email: '' };
 const pinInput = (id, t) => '<label>' + t + '<input id="' + id + '" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>';
 function verLogin(erro, outro) {
   const o = conta.pessoas.find(p => p.email === outro);
-  $('entrada').innerHTML = '<div class="perfis">' + conta.pessoas.map(p => '<button data-perfil="' + esc(p.email) + '" aria-pressed="' + (p.email === (outro || conta.eu)) + '"><span class="ini" aria-hidden="true">' + esc(iniciais(p.nome.replace(/^Dra?\.\s*/, ''))) + '</span>' + esc(p.nome) + '</button>').join('') + '</div>' +
+  $('entrada').innerHTML = '<div class="perfis">' + conta.pessoas.map(p => '<button data-perfil="' + esc(p.email) + '" aria-pressed="' + (p.email === (outro || conta.eu)) + '"><span class="ini" aria-hidden="true">' + retrato(p) + '</span>' + esc(p.nome) + '</button>').join('') + '</div>' +
     (o ? '<p>Este aparelho está com a conta Google de ' + esc(eu().nome) + '. Para entrar como ' + esc(o.nome) + ', abra o app com a conta ' + esc(o.email) + '.</p><p><a class="txt" target="_blank" rel="noopener noreferrer" href="https://accounts.google.com/AccountChooser">Trocar de conta Google</a></p>' :
       '<form id="fe" novalidate>' + (conta.temPin ? pinInput('epin', 'PIN de 6 números') : '<p>Olá, ' + esc(eu().nome) + '. É o seu primeiro acesso: crie um PIN.</p>' + pinInput('epin', 'Novo PIN de 6 números') + pinInput('epin2', 'Repita o PIN')) +
       '<p class="erro" id="eerro" role="alert">' + esc(erro || '') + '</p><button class="cheio">' + (conta.temPin ? 'Entrar' : 'Criar PIN e entrar') + '</button></form>' +
@@ -307,7 +310,7 @@ async function entrar() {
     sessao = (await chamar(conta.temPin ? 'entrar' : 'criarPin', pin)).token;
     conta.temPin = true; ultimoToque = Date.now();
     $('entrada').innerHTML = '';
-    $('conta').textContent = iniciais(eu().nome.replace(/^Dra?\.\s*/, ''));
+    $('conta').innerHTML = retrato(eu());
     document.body.classList.remove('fora');
     render(); atualizar();
   } catch (e) { mal(erroDe(e)); $('epin').value = ''; $('epin').focus(); }

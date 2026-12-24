@@ -34,6 +34,7 @@ Depois de mudar o código: executar `configurar` de novo (não apaga nada; cria 
 - Login: a conta Google identifica a pessoa e um PIN de 6 números abre a sessão. Depois de 5 erros fica bloqueado 15 minutos; sem uso, a página bloqueia em 5.
 - Os dados só saem por `pedir()`, que exige conta autorizada e sessão. Ações novas: função com `_` no fim, registada em `pedir()`. Qualquer função sem `_` pode ser chamada pela página e tem de começar por `exigirAcesso_()`.
 - PIN esquecido: a outra pessoa repõe no app. Se ambas esquecerem, criar em **Configurações do projeto > Propriedades do script** a propriedade `REPOR_<email em minúsculas>` com o valor `sim`.
+- A foto de cada pessoa vai em `PESSOAS` (`foto`), só na cópia instalada, nunca no repositório.
 - O app corre com a conta de quem o abre: além da lista `PESSOAS`, o próprio Google exige acesso à planilha e à agenda.
 - Tudo o que vem da agenda ou da planilha passa por `esc()` antes de entrar no HTML.
 - Não publicar com "Executar como: Eu": isso retira a segunda barreira.
