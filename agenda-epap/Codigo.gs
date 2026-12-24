@@ -3,9 +3,12 @@
  *
  * As consultas são lidas em direto do Google Agenda; os valores ficam numa
  * planilha Google. O app roda com a conta de quem o abre, então só entra quem
- * está em EMAILS e tem a planilha partilhada (feito por configurar()).
+ * está em PESSOAS e tem a planilha partilhada (feito por configurar()).
  */
-var EMAILS = ['PRIMEIRO_EMAIL@gmail.com', 'SEGUNDO_EMAIL@gmail.com'];
+var PESSOAS = [
+  { nome: 'Pessoa 1', email: 'PRIMEIRO_EMAIL@gmail.com' },
+  { nome: 'Pessoa 2', email: 'SEGUNDO_EMAIL@gmail.com' }
+];
 var NOME_AGENDA = 'Consultas EPAP';
 var FUSO = 'Europe/Lisbon';
 
@@ -46,8 +49,8 @@ function configurar() {
     aba.getRange(1, 1, 1, ABAS[nome].length).setValues([ABAS[nome]]).setFontWeight('bold');
   });
   var eu = emailAtual_();
-  EMAILS.forEach(function (e) {
-    if (e.toLowerCase() !== eu) ss.addEditor(e);
+  PESSOAS.forEach(function (p) {
+    if (p.email.toLowerCase() !== eu) ss.addEditor(p.email);
   });
   Logger.log('Tudo pronto. Planilha: ' + ss.getUrl());
 }
@@ -61,10 +64,136 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
-/* ---------- Funções chamadas pela página (devolvem JSON) ---------- */
+/* ---------- Login ----------
+ * Duas barreiras: a conta Google diz quem é a pessoa; o PIN protege o app se
+ * alguém pegar no aparelho dela. O PIN fica cifrado nas propriedades privadas
+ * de cada conta, que a outra pessoa não consegue ler. */
+var SESSAO_SEGUNDOS = 6 * 3600; // máximo que o Google guarda em cache
+var TENTATIVAS = 5;
+var BLOQUEIO_MIN = 15;
+
+function perfil() {
+  exigirAcesso_();
+  return JSON.stringify({
+    eu: emailAtual_(),
+    temPin: !!pinGuardado_(),
+    pessoas: PESSOAS.map(function (p) { return { nome: p.nome, email: p.email.toLowerCase() }; })
+  });
+}
+
+/** Primeiro acesso: só funciona enquanto a conta não tem PIN. */
+function criarPin(pin) {
+  exigirAcesso_();
+  return comTravaMinha_(function () {
+    if (pinGuardado_()) throw new Error('Esta conta já tem PIN.');
+    guardarPin_(pin);
+    return abrirSessao_();
+  });
+}
+
+function entrar(pin) {
+  exigirAcesso_();
+  return comTravaMinha_(function () { conferirPin_(pin); return abrirSessao_(); });
+}
+
+function sair(token) {
+  exigirAcesso_();
+  CacheService.getUserCache().remove(chaveSessao_(token));
+  return '{}';
+}
+
+/** Única porta para os dados: exige conta autorizada e sessão aberta com PIN. */
+function pedir(token, nome, args) {
+  exigirAcesso_();
+  exigirSessao_(token);
+  var acoes = {
+    carregar: carregar_, guardar: guardar_, corrigir: corrigir_, anular: anular_, remarcar: remarcar_, marcar: marcar_,
+    guardarTelefone: guardarTelefone_, mensagemAberta: mensagemAberta_, guardarModelo: guardarModelo_,
+    trocarPin: trocarPin_, reporPin: reporPin_
+  };
+  if (!Object.prototype.hasOwnProperty.call(acoes, nome) || !Array.isArray(args)) throw new Error('Pedido inválido.');
+  return acoes[nome].apply(null, args);
+}
+
+function trocarPin_(atual, novo) {
+  return comTravaMinha_(function () { conferirPin_(atual); guardarPin_(novo); return abrirSessao_(); });
+}
+
+/** Quem esqueceu o PIN pede à outra pessoa: no acesso seguinte cria um novo. */
+function reporPin_(email) {
+  var p = PESSOAS.filter(function (x) { return x.email.toLowerCase() === email; })[0];
+  if (!p || email === emailAtual_()) throw new Error('Pessoa inválida.');
+  PropertiesService.getScriptProperties().setProperty('REPOR_' + email, 'sim');
+  comTrava_(function () { registar_('Repôs o PIN', p.nome, ''); });
+  return '{}';
+}
+
+/** "sal:resumo" do PIN desta conta, ou null. Aplica uma reposição pendente. */
+function pinGuardado_() {
+  var minhas = PropertiesService.getUserProperties();
+  var doApp = PropertiesService.getScriptProperties();
+  var pedido = 'REPOR_' + emailAtual_();
+  if (doApp.getProperty(pedido)) {
+    minhas.deleteProperty('PIN');
+    minhas.deleteProperty('FALHAS');
+    doApp.deleteProperty(pedido);
+  }
+  return minhas.getProperty('PIN');
+}
+
+function guardarPin_(pin) {
+  if (typeof pin !== 'string' || !/^\d{6}$/.test(pin)) throw new Error('O PIN tem de ter 6 números.');
+  if (/^(\d)\1+$/.test(pin) || '01234567890'.indexOf(pin) >= 0 || '09876543210'.indexOf(pin) >= 0) throw new Error('Esse PIN é fácil de adivinhar. Escolha outro.');
+  var sal = Utilities.getUuid();
+  PropertiesService.getUserProperties().setProperty('PIN', sal + ':' + resumo_(sal + pin));
+}
+
+function conferirPin_(pin) {
+  var minhas = PropertiesService.getUserProperties();
+  var guardado = pinGuardado_();
+  if (!guardado) throw new Error('Crie primeiro o seu PIN.');
+  var f = JSON.parse(minhas.getProperty('FALHAS') || '{"n":0,"ate":0}');
+  if (f.ate > Date.now()) throw new Error('PIN bloqueado até às ' + Utilities.formatDate(new Date(f.ate), FUSO, 'HH:mm') + '.');
+  var partes = guardado.split(':');
+  if (resumo_(partes[0] + pin) === partes[1]) {
+    minhas.deleteProperty('FALHAS');
+    return;
+  }
+  f = f.n + 1 >= TENTATIVAS ? { n: 0, ate: Date.now() + BLOQUEIO_MIN * 60000 } : { n: f.n + 1, ate: 0 };
+  minhas.setProperty('FALHAS', JSON.stringify(f));
+  if (f.ate) throw new Error('PIN errado ' + TENTATIVAS + ' vezes. Bloqueado por ' + BLOQUEIO_MIN + ' minutos.');
+  var resta = TENTATIVAS - f.n;
+  throw new Error('PIN errado. ' + (resta === 1 ? 'Resta 1 tentativa.' : 'Restam ' + resta + ' tentativas.'));
+}
+
+/* A sessão guarda o sal do PIN: trocar ou repor o PIN fecha as outras sessões. */
+function abrirSessao_() {
+  var token = Utilities.getUuid() + Utilities.getUuid();
+  CacheService.getUserCache().put(chaveSessao_(token), pinGuardado_().split(':')[0], SESSAO_SEGUNDOS);
+  return JSON.stringify({ token: token });
+}
+
+function exigirSessao_(token) {
+  var cache = CacheService.getUserCache(), chave = chaveSessao_(token);
+  var sal = cache.get(chave), guardado = pinGuardado_();
+  if (!sal || !guardado || guardado.split(':')[0] !== sal) throw new Error('SESSAO_FECHADA');
+  cache.put(chave, sal, SESSAO_SEGUNDOS);
+}
+
+function chaveSessao_(token) { return 'sessao_' + resumo_(String(token)); }
+
+function resumo_(t) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t)); }
+
+function comTravaMinha_(fn) {
+  var trava = LockService.getUserLock();
+  if (!trava.tryLock(10000)) throw new Error('O app está ocupado. Tente de novo.');
+  try { return fn(); } finally { trava.releaseLock(); }
+}
+
+/* ---------- Ações, chamadas só através de pedir() (devolvem JSON) ---------- */
 
 /** Consultas entre duas datas (AAAA-MM-DD, inclusive) e todos os valores. */
-function carregar(de, ate) {
+function carregar_(de, ate) {
   exigirAcesso_();
   var fim = data_(ate, '00:00');
   fim.setTime(fim.getTime() + 36 * 3600 * 1000); // cobre o dia todo, mesmo com mudança de hora
@@ -87,7 +216,7 @@ function carregar(de, ate) {
 }
 
 /** Guarda valor/estado da consulta e, se vier, um novo recebimento. */
-function guardar(texto) {
+function guardar_(texto) {
   exigirAcesso_();
   var p = objeto_(texto);
   p.chave = texto_(p.chave, 500, 'Consulta');
@@ -111,7 +240,7 @@ function guardar(texto) {
 }
 
 /** Corrige um recebimento; o valor anterior fica no histórico. */
-function corrigir(texto) {
+function corrigir_(texto) {
   exigirAcesso_();
   var r = recebimento_(objeto_(texto));
   return comTrava_(function () {
@@ -126,7 +255,7 @@ function corrigir(texto) {
 }
 
 /** Anula (ou repõe) um recebimento. A linha continua na planilha. */
-function anular(id, sim) {
+function anular_(id, sim) {
   exigirAcesso_();
   return comTrava_(function () {
     var r = ler_('Pagamentos').filter(function (x) { return x.id === id; })[0];
@@ -139,7 +268,7 @@ function anular(id, sim) {
 }
 
 /** Muda o dia e a hora no Google Agenda, mantendo a duração. */
-function remarcar(chave, dia, hora) {
+function remarcar_(chave, dia, hora) {
   exigirAcesso_();
   var ini = data_(dia, hora);
   var ev = agenda_().getEventById(chave);
@@ -156,7 +285,7 @@ function remarcar(chave, dia, hora) {
 }
 
 /** Guarda o telefone de um paciente, só dígitos e com indicativo do país. */
-function guardarTelefone(chave, paciente, telefone) {
+function guardarTelefone_(chave, paciente, telefone) {
   exigirAcesso_();
   chave = texto_(chave, 300, 'Paciente');
   paciente = texto_(paciente, 300, 'Nome');
@@ -168,7 +297,7 @@ function guardarTelefone(chave, paciente, telefone) {
 }
 
 /** Regista que a conversa foi aberta; o envio em si é feito no WhatsApp. */
-function mensagemAberta(chave, paciente) {
+function mensagemAberta_(chave, paciente) {
   exigirAcesso_();
   chave = texto_(chave, 600, 'Consulta');
   paciente = texto_(paciente, 300, 'Nome');
@@ -179,7 +308,7 @@ function mensagemAberta(chave, paciente) {
 }
 
 /** Muda o texto usado nas mensagens, para as duas contas. */
-function guardarModelo(texto) {
+function guardarModelo_(texto) {
   exigirAcesso_();
   texto = String(texto).trim();
   if (!texto || texto.length > 1000) throw new Error('Escreva uma mensagem com até 1000 letras.');
@@ -190,7 +319,7 @@ function guardarModelo(texto) {
 }
 
 /** Marca uma consulta nova no Google Agenda. */
-function marcar(texto) {
+function marcar_(texto) {
   exigirAcesso_();
   var p = objeto_(texto);
   var nome = String(p.nome || '').trim().slice(0, 200);
@@ -213,7 +342,7 @@ function emailAtual_() { return Session.getActiveUser().getEmail().toLowerCase()
 
 function autorizado_() {
   var eu = emailAtual_();
-  return !!eu && EMAILS.some(function (e) { return e.toLowerCase() === eu; });
+  return !!eu && PESSOAS.some(function (p) { return p.email.toLowerCase() === eu; });
 }
 
 function exigirAcesso_() { if (!autorizado_()) throw new Error('Esta conta Google não tem acesso.'); }

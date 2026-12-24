@@ -7,12 +7,12 @@ Agenda de consultas com registo dos valores recebidos, em Google Apps Script. As
 ## Instalar (uma vez, num computador)
 
 1. Entrar em https://script.google.com com uma das duas contas e criar um **Novo projeto**.
-2. Apagar o que está em `Código.gs` e colar o `Codigo.gs`, com os dois e-mails reais em `EMAILS`.
+2. Apagar o que está em `Código.gs` e colar o `Codigo.gs`, com os nomes e e-mails reais em `PESSOAS`.
 3. Em **+ > HTML**, criar um arquivo chamado `Index`, apagar o conteúdo e colar o `Index.html`. Salvar.
 4. Escolher a função `configurar` no topo, clicar em **Executar** e autorizar. O Google avisa que o app não foi verificado, porque é um app próprio: **Avançado > Acessar**.
 5. **Implantar > Nova implantação > App da Web**:
    - Executar como: **Usuário que acessa o app da Web**
-   - Quem pode acessar: **Qualquer pessoa com uma Conta do Google** (o código recusa quem não está em `EMAILS`)
+   - Quem pode acessar: **Qualquer pessoa com uma Conta do Google** (o código recusa quem não está em `PESSOAS`)
 6. Abrir o link nos dois celulares, autorizar uma vez em cada conta e adicionar à tela de início.
 
 As duas contas precisam de ver a agenda. Para marcar consultas, precisam também da permissão "Fazer alterações nos eventos".
@@ -31,7 +31,9 @@ Depois de mudar o código: executar `configurar` de novo (não apaga nada; cria 
 
 ## Segurança
 
-- Todas as funções acessíveis a partir da página começam por `exigirAcesso_()`; uma função nova sem `_` no fim do nome precisa do mesmo.
-- O app corre com a conta de quem o abre: além da lista `EMAILS`, o próprio Google exige acesso à planilha e à agenda.
+- Login: a conta Google identifica a pessoa e um PIN de 6 números abre a sessão. Depois de 5 erros fica bloqueado 15 minutos; sem uso, a página bloqueia em 5.
+- Os dados só saem por `pedir()`, que exige conta autorizada e sessão. Ações novas: função com `_` no fim, registada em `pedir()`. Qualquer função sem `_` pode ser chamada pela página e tem de começar por `exigirAcesso_()`.
+- PIN esquecido: a outra pessoa repõe no app. Se ambas esquecerem, criar em **Configurações do projeto > Propriedades do script** a propriedade `REPOR_<email em minúsculas>` com o valor `sim`.
+- O app corre com a conta de quem o abre: além da lista `PESSOAS`, o próprio Google exige acesso à planilha e à agenda.
 - Tudo o que vem da agenda ou da planilha passa por `esc()` antes de entrar no HTML.
 - Não publicar com "Executar como: Eu": isso retira a segunda barreira.

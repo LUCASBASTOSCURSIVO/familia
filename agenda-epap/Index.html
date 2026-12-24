@@ -81,6 +81,24 @@ input,select,textarea{width:100%;min-height:48px;border:1px solid var(--line);bo
 .todas{width:100%;margin-top:12px;min-height:50px}
 .balao{background:var(--okf);border-radius:4px 16px 16px 16px;padding:12px 14px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 textarea{min-height:170px;resize:vertical;line-height:1.45}
+body.fora{background:var(--rosa);padding:0}
+body.fora>:not(#login):not(script){display:none}
+body:not(.fora) #login{display:none}
+#login{min-height:100dvh;color:#fff;display:grid;align-content:center;padding:max(24px,env(safe-area-inset-top,0px)) 20px max(24px,env(safe-area-inset-bottom,0px))}
+#login>div{width:100%;max-width:400px;margin:auto}
+#login h1{font-size:36px;line-height:1.05;font-weight:700}
+#login :focus-visible{outline-color:#fff}
+.perfis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 4px}
+.perfis button{border-radius:18px;padding:18px 10px;background:#ffffff24;display:grid;justify-items:center;gap:10px;font-weight:700;font-size:17px;line-height:1.2}
+.perfis .ini{width:64px;height:64px;font-size:22px;background:#ffffff33;color:#fff}
+.perfis [aria-pressed=true]{background:#fff;color:#7d1a40}.perfis [aria-pressed=true] .ini{background:#8f2450}
+#login label{display:block;font-weight:600;margin-top:16px}
+#login input{margin-top:6px;background:#fff;color:#2b1420;border:0;min-height:60px;font-size:28px;font-weight:700;text-align:center;letter-spacing:.4em}
+#login .cheio{width:100%;margin-top:16px;min-height:54px;background:#2b1420}
+#login .erro{color:#fff;background:#00000038;border-radius:12px;padding:10px 14px}
+#login .txt{color:#fff;text-decoration:underline}
+#login p{margin-top:10px}
+#conta{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:#ffffff2e;font-size:15px;font-weight:700}
 .fp{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:7px;padding:2px 8px;background:var(--soft);color:var(--ink);white-space:nowrap}
 .fp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fp0{background:var(--okf);color:var(--ok)}
@@ -128,9 +146,10 @@ body:has(#aviso:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-b
 @media(min-width:700px){dialog{margin:auto;border-radius:22px}.heroi{grid-template-columns:1fr 1.6fr;align-items:end}.somames{grid-column:1/-1}.numeros{grid-template-columns:repeat(3,1fr)}.tres>:first-child{grid-column:auto}.colunas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
-<body>
+<body class="fora">
+<section id="login"><div><h1>Consultas EPAP</h1><div id="entrada" aria-live="polite"><p>A abrir…</p></div></div></section>
 <header id="topo"><div class="larg">
-  <div class="mes"><h1 id="mes"></h1><button id="hj" class="hj">Hoje</button><button id="ant">‹</button><button id="seg">›</button></div>
+  <div class="mes"><h1 id="mes"></h1><button id="hj" class="hj">Hoje</button><button id="ant">‹</button><button id="seg">›</button><button id="conta" aria-label="A minha conta"></button></div>
   <div id="faixa"></div>
 </div></header>
 <main class="larg" id="corpo">
@@ -175,17 +194,33 @@ const ICONES = ['<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.200"/>', 
 const nomeForma = f => f === 'Transferência IBAN' ? 'IBAN' : f;
 const selo = (f, v) => { const i = FORMAS.indexOf(f); return '<span class="fp fp' + i + '">' + (ICONES[i] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONES[i] + '</svg>' : '') + esc(nomeForma(f)) + (v ? ' ' + euros(v) : '') + '</span>'; };
 const porForma = l => FORMAS.map(f => [f, soma(l.filter(p => p.forma === f), p => cent(p.valor))]).filter(x => x[1]);
-const quem = e => String(e).split('@')[0];
+const quem = e => (conta.pessoas.find(p => p.email === e) || { nome: String(e).split('@')[0] }).nome;
 const iniciais = n => { const p = n.split(' ').filter(x => /^\p{L}/u.test(x)); return ((p[0] || '?')[0] + (p.length > 1 ? p.at(-1)[0] : '')).toUpperCase(); };
 const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 
 let dia = hoje(), aba = 'resumo', modo = 'dia', filtro = 'todas', formaVista = '';
 let eventos = null, valores = { consultas: [], pagamentos: [], historico: [], contactos: [], mensagens: [], modelo: '', planilha: '' };
+let sessao = '', conta = { eu: '', temPin: false, pessoas: [] }, ultimoToque = Date.now();
 let pedido = 0, versao = 0, aberta = null, tempoAviso, focar = false;
 const mes = () => dia.slice(0, 7);
 
-const servidor = (nome, ...args) => new Promise((ok, mal) =>
+const chamar = (nome, ...args) => new Promise((ok, mal) =>
   google.script.run.withSuccessHandler(r => ok(JSON.parse(r))).withFailureHandler(mal)[nome](...args));
+/* Todos os dados passam por pedir(), com a sessão aberta pelo PIN. */
+async function servidor(nome, ...args) {
+  const s = sessao;
+  try {
+    const r = await chamar('pedir', s, nome, args);
+    if (s !== sessao) throw new Error('A sessão foi fechada.');
+    return r;
+  } catch (e) {
+    if (/SESSAO_FECHADA/.test(e && e.message)) {
+      if (s === sessao) bloquear('A sessão terminou. Entre de novo.');
+      throw new Error('A sessão terminou.');
+    }
+    throw e;
+  }
+}
 
 /* "Consulta Ana Sousa - DTM" vira nome "Ana Sousa" e detalhe "DTM". */
 function separar(titulo) {
@@ -228,6 +263,61 @@ const consultas = () => (eventos || []).filter(e => e.hora).map(e => {
 /* Fichas com valor (consultas de outros meses e tratamentos). */
 const daFicha = c => ({ chave: c.chave, nome: c.paciente, detalhe: c.descricao || '', data: c.data, hora: '', fim: '', local: '', titulo: c.paciente, s: situacao(c) });
 const achar = chave => consultas().find(e => e.chave === chave) || (ficha(chave) ? daFicha(ficha(chave)) : null);
+
+/* ---------- Login ---------- */
+const BLOQUEAR_MIN = 5;
+const eu = () => conta.pessoas.find(p => p.email === conta.eu) || { nome: '', email: '' };
+const pinInput = (id, t) => '<label>' + t + '<input id="' + id + '" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>';
+function verLogin(erro, outro) {
+  const o = conta.pessoas.find(p => p.email === outro);
+  $('entrada').innerHTML = '<div class="perfis">' + conta.pessoas.map(p => '<button data-perfil="' + esc(p.email) + '" aria-pressed="' + (p.email === (outro || conta.eu)) + '"><span class="ini" aria-hidden="true">' + esc(iniciais(p.nome.replace(/^Dra?\.\s*/, ''))) + '</span>' + esc(p.nome) + '</button>').join('') + '</div>' +
+    (o ? '<p>Este aparelho está com a conta Google de ' + esc(eu().nome) + '. Para entrar como ' + esc(o.nome) + ', abra o app com a conta ' + esc(o.email) + '.</p><p><a class="txt" target="_blank" rel="noopener noreferrer" href="https://accounts.google.com/AccountChooser">Trocar de conta Google</a></p>' :
+      '<form id="fe" novalidate>' + (conta.temPin ? pinInput('epin', 'PIN de 6 números') : '<p>Olá, ' + esc(eu().nome) + '. É o seu primeiro acesso: crie um PIN.</p>' + pinInput('epin', 'Novo PIN de 6 números') + pinInput('epin2', 'Repita o PIN')) +
+      '<p class="erro" id="eerro" role="alert">' + esc(erro || '') + '</p><button class="cheio">' + (conta.temPin ? 'Entrar' : 'Criar PIN e entrar') + '</button></form>' +
+      (conta.temPin ? '<button class="txt" data-esqueci>Esqueci o PIN</button>' : ''));
+  if ($('epin')) $('epin').focus();
+}
+async function abrirLogin(erro) {
+  try { conta = await chamar('perfil'); verLogin(erro); }
+  catch (e) { $('entrada').innerHTML = '<p class="erro">' + esc(erroDe(e)) + '</p><button class="cheio" data-reabrir>Tentar de novo</button>'; }
+}
+let aEntrar = false;
+async function entrar() {
+  if (aEntrar) return;
+  const pin = $('epin').value, mal = t => { $('eerro').textContent = t; };
+  if (!/^\d{6}$/.test(pin)) return mal('O PIN tem 6 números.');
+  if (!conta.temPin && pin !== $('epin2').value) return mal('Os dois PIN não são iguais.');
+  const b = $('fe').querySelector('.cheio');
+  aEntrar = b.disabled = true; mal('');
+  try {
+    sessao = (await chamar(conta.temPin ? 'entrar' : 'criarPin', pin)).token;
+    conta.temPin = true; ultimoToque = Date.now();
+    $('entrada').innerHTML = '';
+    $('conta').textContent = iniciais(eu().nome.replace(/^Dra?\.\s*/, ''));
+    document.body.classList.remove('fora');
+    render(); atualizar();
+  } catch (e) { mal(erroDe(e)); $('epin').value = ''; $('epin').focus(); }
+  finally { aEntrar = b.disabled = false; }
+}
+/* Fecha a sessão e tira os dados dos pacientes da página. */
+function bloquear(aviso) {
+  const s = sessao;
+  sessao = ''; pedido++; versao++; aberta = null; eventos = null;
+  valores = { consultas: [], pagamentos: [], historico: [], contactos: [], mensagens: [], modelo: '', planilha: '' };
+  $('dlg').close(); $('folha').innerHTML = ''; $('busca').value = ''; $('aviso').hidden = true;
+  $('lista').innerHTML = '<p class="vazio">A carregar a agenda…</p>';
+  render();
+  document.body.classList.add('fora');
+  $('entrada').innerHTML = '<p>A abrir…</p>';
+  if (s) chamar('sair', s).catch(() => {});
+  abrirLogin(aviso);
+}
+function abrirConta() {
+  aberta = { tipo: 'conta' };
+  $('folha').innerHTML = topo(eu().nome, eu().email) + '<form id="fk" novalidate><h3 class="dia">Trocar PIN</h3><label class="c">PIN atual<input id="kpin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><div class="par"><label class="c">Novo PIN<input id="knovo" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><label class="c">Repita<input id="knovo2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label></div>' +
+    erroP + '<button class="cheio">Trocar PIN</button></form><div class="extra">' + conta.pessoas.filter(p => p.email !== conta.eu).map(p => '<button class="txt" data-repor="' + esc(p.email) + '">' + esc(p.nome) + ' esqueceu o PIN</button>').join('') + '<button class="txt" data-sair>Sair</button></div>';
+  mostrar();
+}
 
 /* ---------- WhatsApp ---------- */
 const MODELO = 'Olá, {nome}! Lembramos a sua consulta {dia}, às {hora}. Se não puder vir, avise-nos por aqui, por favor. Obrigado.';
@@ -547,6 +637,13 @@ const escolhas = () => {
 };
 
 const envios = {
+  async fk() {
+    const n = $('knovo').value;
+    if (!/^\d{6}$/.test(n)) throw new Error('O novo PIN tem de ter 6 números.');
+    if (n !== $('knovo2').value) throw new Error('Os dois PIN novos não são iguais.');
+    sessao = (await servidor('trocarPin', $('kpin').value, n)).token;
+    avisar('PIN trocado');
+  },
   async fv() {
     const { e, trat, id } = aberta, como = document.querySelector('[name=como]:checked').value;
     const valor = lerEuros($('fvalor').value);
@@ -632,6 +729,7 @@ $('ant').onclick = () => passo(-1);
 $('seg').onclick = () => passo(1);
 $('hj').onclick = () => { focar = true; irPara(hoje()); };
 $('nova').onclick = abrirNova;
+$('conta').onclick = abrirConta;
 $('busca').oninput = render;
 $('dlg').addEventListener('input', () => { ajustarForm(); verModelo(); });
 document.addEventListener('click', ev => {
@@ -644,7 +742,12 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b) { if (ev.target === $('dlg')) $('dlg').close(); return; }
   const d = b.dataset;
-  if (d.aba) { aba = d.aba; $('busca').value = ''; render(); scrollTo(0, 0); }
+  if (d.perfil) verLogin('', d.perfil === conta.eu ? '' : d.perfil);
+  else if ('esqueci' in d) $('eerro').textContent = 'Peça a ' + conta.pessoas.filter(p => p.email !== conta.eu).map(p => p.nome).join(' ou ') + ' que abra a conta no app e toque em "' + eu().nome + ' esqueceu o PIN". Depois reabra esta página.';
+  else if ('reabrir' in d) abrirLogin();
+  else if ('sair' in d) bloquear('');
+  else if (d.repor) enviar(async () => { await servidor('reporPin', d.repor); avisar(quem(d.repor) + ' cria um PIN novo no próximo acesso'); });
+  else if (d.aba) { aba = d.aba; $('busca').value = ''; render(); scrollTo(0, 0); }
   else if (d.ir) { aba = 'agenda'; modo = 'mes'; filtro = d.ir; $('busca').value = ''; render(); scrollTo(0, 0); }
   else if (d.modo) { modo = d.modo; focar = true; $('busca').value = ''; filtro = 'todas'; render(); }
   else if (d.filtro) { filtro = d.filtro; render(); }
@@ -668,11 +771,20 @@ document.addEventListener('click', ev => {
     enviar(async () => { await guardarFicha(e, { estado: d.estado }); avisar('Guardado', () => guardarFicha(e, {})); });
   }
 });
-document.addEventListener('submit', ev => { ev.preventDefault(); enviar(envios[ev.target.id]); });
+document.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id === 'fe') entrar(); else enviar(envios[ev.target.id]); });
 
-render(); atualizar();
-setInterval(() => { if (!document.hidden) atualizar(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizar(); });
+/* Bloqueia ao fim de alguns minutos sem uso, também ao voltar de outro app. */
+const parado = () => Date.now() - ultimoToque > BLOQUEAR_MIN * 60000;
+const vigiar = () => {
+  if (!sessao) return;
+  if (parado()) bloquear('Bloqueado por falta de uso.');
+  else if (!document.hidden) atualizar();
+};
+for (const t of ['pointerdown', 'keydown']) document.addEventListener(t, () => { if (!parado()) ultimoToque = Date.now(); else if (sessao) bloquear('Bloqueado por falta de uso.'); }, true);
+$('entrada').addEventListener('input', () => { if (conta.temPin && $('epin') && $('epin').value.length === 6) entrar(); });
+setInterval(vigiar, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) vigiar(); });
+abrirLogin();
 }
 </script>
 </body>
