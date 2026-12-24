@@ -104,6 +104,8 @@ body:not(.fora) #login{display:none}
 #login p{margin-top:10px}
 .ini img,#conta img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 .perfis button{align-content:start}
+.perfis:has(:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.perfis:has(:nth-child(3)) button{font-size:15px;padding-inline:4px}
 #conta{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:#ffffff2e;font-size:15px;font-weight:700}
 .fp{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:7px;padding:2px 8px;background:var(--soft);color:var(--ink);white-space:nowrap}
 .fp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -189,7 +191,7 @@ body:has(#aviso:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-b
 {
 const FUSO = 'Europe/Lisbon';
 const FORMAS = ['Dinheiro', 'MB WAY', 'Transferência IBAN', 'Multibanco', 'Cartão', 'Outro'];
-const FILTROS = [['todas', 'Todas'], ['registar', 'Por registar'], ['falta', 'Falta receber'], ['pago', 'Pagas'], ['faltou', 'Faltas'], ['ocultas', 'Ocultas']];
+const FILTROS = [['todas', 'Todas'], ['registar', 'Por registar'], ['falta', 'Falta receber'], ['pago', 'Pagas'], ['faltou', 'Faltas'], ['outro', 'Outro médico'], ['ocultas', 'Ocultas']];
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const hoje = () => new Date().toLocaleDateString('sv-SE', { timeZone: FUSO });
@@ -268,6 +270,7 @@ const etiqueta = s => ({
   registar: '<span class="et registar">Registar</span>',
   isento: '<span class="et neutro">Sem cobrança</span>',
   faltou: '<span class="et neutro">Faltou</span>',
+  outro: '<span class="et neutro">Outro médico</span>',
   ocultas: '<span class="et neutro">Oculta</span>', futura: ''
 })[s.tipo];
 
@@ -284,6 +287,7 @@ const achar = chave => consultas().find(e => e.chave === chave) || (ficha(chave)
 const BLOQUEAR_MIN = 5;
 const retrato = p => /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(p.foto || '') ? '<img src="' + esc(p.foto) + '" alt="">' : esc(iniciais(p.nome.replace(/^(Professora? )?Dra?\.\s*/, '')));
 const eu = () => conta.pessoas.find(p => p.email === conta.eu) || { nome: '', email: '' };
+const comigo = () => conta.pessoas.filter(p => p.comigo && p.email !== conta.eu).map(p => p.nome);
 const pinInput = (id, t) => '<label>' + t + '<input id="' + id + '" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>';
 function verLogin(erro, outro) {
   const o = conta.pessoas.find(p => p.email === outro);
@@ -331,7 +335,7 @@ function bloquear(aviso) {
 }
 function abrirConta() {
   aberta = { tipo: 'conta' };
-  $('folha').innerHTML = topo(eu().nome, eu().email) + '<form id="fk" novalidate><h3 class="dia">Trocar PIN</h3><label class="c">PIN atual<input id="kpin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><div class="par"><label class="c">Novo PIN<input id="knovo" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><label class="c">Repita<input id="knovo2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label></div>' +
+  $('folha').innerHTML = topo(eu().nome, eu().email) + '<p class="nota">' + (comigo().length ? 'Os valores são partilhados com ' + esc(comigo().join(' e ')) + '.' : 'Só você vê os valores que regista.') + ' A agenda é comum a todos.</p><form id="fk" novalidate><h3 class="dia">Trocar PIN</h3><label class="c">PIN atual<input id="kpin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><div class="par"><label class="c">Novo PIN<input id="knovo" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><label class="c">Repita<input id="knovo2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label></div>' +
     erroP + '<button class="cheio">Trocar PIN</button></form><div class="extra">' + conta.pessoas.filter(p => p.email !== conta.eu).map(p => '<button class="txt" data-repor="' + esc(p.email) + '">' + esc(p.nome) + ' esqueceu o PIN</button>').join('') + '<button class="txt" data-sair>Sair</button></div>';
   mostrar();
 }
@@ -359,7 +363,7 @@ const textoMsg = (e, modelo) => (modelo || valores.modelo || MODELO).replace(/\{
 /* A hora entra na chave: uma consulta remarcada volta a pedir mensagem. */
 const chaveMsg = e => e.chave + '|' + e.data + ' ' + e.hora;
 const msgDe = e => valores.mensagens.find(m => m.chave === chaveMsg(e));
-const paraAvisar = d => consultas().filter(e => e.data === d && !['ocultas', 'faltou'].includes(e.s.tipo)).sort(porHora);
+const paraAvisar = d => consultas().filter(e => e.data === d && !['ocultas', 'outro', 'faltou'].includes(e.s.tipo)).sort(porHora);
 function botaoZap(e) {
   const tel = telDe(e.nome, e.titulo);
   return tel ? '<a class="zap' + (msgDe(e) ? ' feita' : '') + '" target="_blank" rel="noopener noreferrer" data-zap="' + esc(e.chave) + '" href="https://wa.me/' + esc(tel) + '?text=' + encodeURIComponent(textoMsg(e)) + '" aria-label="' + esc('WhatsApp para ' + e.nome) + '">' + BALAO + (msgDe(e) ? 'Repetir' : 'Enviar') + '</a>' :
@@ -384,7 +388,7 @@ function abrirTelefone(nome, titulo) {
 function abrirModelo() {
   const e = paraAvisar(dia)[0] || { nome: 'Nome do paciente', data: dia, hora: '10:00', local: '' };
   aberta = { tipo: 'modelo', e, volta: abrirMensagens };
-  $('folha').innerHTML = topo('Texto da mensagem', 'Vale para as duas contas') + '<form id="fx" novalidate><label class="c">Mensagem<textarea id="xtexto" maxlength="1000">' + esc(valores.modelo || MODELO) + '</textarea></label>' +
+  $('folha').innerHTML = topo('Texto da mensagem', comigo().length ? 'Vale também para ' + comigo().join(' e ') : 'Só para a sua conta') + '<form id="fx" novalidate><label class="c">Mensagem<textarea id="xtexto" maxlength="1000">' + esc(valores.modelo || MODELO) + '</textarea></label>' +
     '<p class="nota" style="padding-top:8px">O app troca {nome}, {dia}, {hora} e {local} pelos dados de cada consulta.</p><div class="balao" id="xver"></div>' + erroP + '<button class="cheio">Guardar texto</button></form>';
   verModelo(); mostrar();
 }
@@ -407,7 +411,7 @@ function render() {
   $('nova').hidden = !agenda;
   $('modos').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === modo));
   $('chips').hidden = aba !== 'recebidos' && (!agenda || semana);
-  $('chips').innerHTML = aba === 'recebidos' ? ['', ...FORMAS].map(f => '<button data-forma="' + f + '" aria-pressed="' + (f === formaVista) + '">' + (f || 'Todas') + '</button>').join('') : FILTROS.filter(f => !['ocultas', 'faltou'].includes(f[0]) || filtro === f[0] || doMes.some(e => e.s.tipo === f[0]))
+  $('chips').innerHTML = aba === 'recebidos' ? ['', ...FORMAS].map(f => '<button data-forma="' + f + '" aria-pressed="' + (f === formaVista) + '">' + (f || 'Todas') + '</button>').join('') : FILTROS.filter(f => !['ocultas', 'outro', 'faltou'].includes(f[0]) || filtro === f[0] || doMes.some(e => e.s.tipo === f[0]))
     .map(f => '<button data-filtro="' + f[0] + '" aria-pressed="' + (filtro === f[0]) + '">' + f[1] + '</button>').join('');
   if (!eventos) return;
   const q = simples($('busca').value);
@@ -434,7 +438,7 @@ function heroi() {
 function vistaResumo(cs) {
   const ps = pacientes(), devem = ps.filter(p => p.falta).sort((a, b) => b.falta - a.falta);
   const reg = cs.filter(e => e.s.tipo === 'registar').sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
-  const feitas = cs.filter(e => !['ocultas', 'faltou'].includes(e.s.tipo)).length;
+  const feitas = cs.filter(e => !['ocultas', 'outro', 'faltou'].includes(e.s.tipo)).length;
   const ms = [-1, -2, -3, -4, -5].map(n => maisMes(mes(), n)).map(m => [m, recebidoEm(m)]).filter(x => x[1]);
   return (reg.length ? '<button class="acao" data-ir="registar"><span>Registar consultas</span><b>' + reg.length + '</b></button>' : '') +
     '<div class="finas"><button data-aba="pacientes">Falta receber <b>' + euros(soma(devem, p => p.falta)) + '</b></button><button data-ir="todas">Consultas no mês <b>' + feitas + '</b></button></div>' +
@@ -489,11 +493,11 @@ function pacientes() {
   const m = new Map();
   const de = nome => { const k = simples(nome); if (!m.has(k)) m.set(k, { k, nome, pago: 0, falta: 0, faltas: 0, tel: '', pags: [], itens: new Map() }); return m.get(k); };
   const por = e => { const p = de(e.nome); if (!p.itens.has(e.chave)) { p.itens.set(e.chave, e); p.falta += e.s.falta; if (e.s.tipo === 'faltou') p.faltas++; } return p; };
-  consultas().filter(e => e.s.tipo !== 'ocultas').forEach(e => {
+  consultas().filter(e => !['ocultas', 'outro'].includes(e.s.tipo)).forEach(e => {
     const p = por(e);
     p.tel = p.tel || telDe(e.nome, e.titulo);
   });
-  valores.consultas.filter(c => c.estado !== 'ignorar').forEach(c => por(daFicha(c)));
+  valores.consultas.filter(c => !['ignorar', 'outro'].includes(c.estado)).forEach(c => por(daFicha(c)));
   valores.pagamentos.forEach(x => { const p = de(pacienteDe(x)); p.pago += cent(x.valor); p.pags.push(x); });
   m.forEach(p => { p.tel = p.tel || telDe(p.nome); });
   return [...m.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
@@ -545,7 +549,7 @@ function abrirConsulta(e) {
     '<label class="c" id="cparte">Recebido agora (€)<input id="frec" inputmode="decimal" autocomplete="off" placeholder="0"></label>' +
     '<div id="cpag">' + formas(ult ? ult.forma : '') + dataNota(hoje(), '') + '</div>' + erroP + '<button class="cheio" id="fok"></button></form>' +
     (e.novo ? '' : '<div class="extra">' + (e.hora ? botaoZap(e).replace(/class="zap[^"]*"/, 'class="txt"').replace(/(Enviar|Repetir)<\/a>$/, 'WhatsApp</a>').replace(/<svg.*?<\/svg>/, '') : '') + (e.hora && !e.repete ? '<button class="txt" data-remarcar>Remarcar</button>' : '') + '<button class="txt" data-nome>Corrigir nome</button>' +
-      [['faltou', 'Faltou', 'Afinal veio'], ['isento', 'Sem cobrança', 'Voltar a cobrar'], ['ignorar', trat ? 'Remover tratamento' : 'Não é consulta', 'Mostrar na agenda']].filter(x => !trat || x[0] === 'ignorar')
+      [['faltou', 'Faltou', 'Afinal veio'], ['isento', 'Sem cobrança', 'Voltar a cobrar'], ['outro', 'É de outro médico', 'Afinal é minha'], ['ignorar', trat ? 'Remover tratamento' : 'Não é consulta', 'Mostrar na agenda']].filter(x => !trat || x[0] === 'ignorar')
         .map(x => '<button class="txt" data-estado="' + (s.estado === x[0] ? '' : x[0]) + '">' + (s.estado === x[0] ? x[2] : x[1]) + '</button>').join('') +
       '<button class="txt" data-paciente="' + esc(simples(e.nome)) + '">Ver paciente</button></div>');
   ajustarForm(); mostrar();
@@ -785,7 +789,7 @@ document.addEventListener('click', ev => {
   else if (d.anular) enviar(async () => { await gravar('anular', d.anular, true); avisar('Recebimento anulado', () => gravar('anular', d.anular, false)); });
   else if ('estado' in d) {
     const e = aberta.e;
-    if (d.estado === 'ignorar' && e.s.pago) { $('ferro').textContent = 'Há recebimentos registados. Anule-os primeiro.'; return; }
+    if (['ignorar', 'outro'].includes(d.estado) && e.s.pago) { $('ferro').textContent = 'Há recebimentos registados. Anule-os primeiro.'; return; }
     enviar(async () => { await guardarFicha(e, { estado: d.estado }); avisar('Guardado', () => guardarFicha(e, {})); });
   }
 });

@@ -2,13 +2,17 @@
  * Consultas EPAP: agenda + valores recebidos.
  *
  * As consultas são lidas em direto do Google Agenda; os valores ficam numa
- * planilha Google. O app roda com a conta de quem o abre, então só entra quem
- * está em PESSOAS e tem a planilha partilhada (feito por configurar()).
+ * planilha Google por cada conta de valores. O app roda com a conta de quem o
+ * abre: só entra quem está em PESSOAS, e o próprio Google só deixa ler a
+ * planilha a quem a tem partilhada.
  */
+// conta: quem tem o mesmo nome aqui partilha os valores; contas diferentes têm
+// planilhas diferentes. A agenda é a mesma para todos. Sem e-mail, não aparece.
 // foto é opcional: imagem quadrada pequena em data:image/jpeg;base64,...
 var PESSOAS = [
-  { nome: 'Pessoa 1', email: 'PRIMEIRO_EMAIL@gmail.com', foto: '' },
-  { nome: 'Pessoa 2', email: 'SEGUNDO_EMAIL@gmail.com', foto: '' }
+  { nome: 'Pessoa 1', email: 'PRIMEIRO_EMAIL@gmail.com', conta: 'medico1', foto: '' },
+  { nome: 'Pessoa 2', email: 'SEGUNDO_EMAIL@gmail.com', conta: 'medico1', foto: '' },
+  { nome: 'Pessoa 3', email: 'TERCEIRO_EMAIL@gmail.com', conta: 'medico2', foto: '' }
 ];
 var NOME_AGENDA = 'Consultas EPAP';
 var FUSO = 'Europe/Lisbon';
@@ -21,7 +25,7 @@ var ABAS = {
   Mensagens: ['chave', 'paciente', 'por', 'em'],
   Config: ['chave', 'texto']
 };
-var ESTADOS = ['', 'isento', 'faltou', 'ignorar'];
+var ESTADOS = ['', 'isento', 'faltou', 'ignorar', 'outro'];
 var FORMAS = ['Dinheiro', 'MB WAY', 'Transferência IBAN', 'Multibanco', 'Cartão', 'Outro'];
 
 /** Executar UMA vez no editor. Repetir não apaga nada. */
@@ -32,10 +36,19 @@ function configurar() {
     throw new Error('Encontrei ' + agendas.length + ' agendas com o nome "' + NOME_AGENDA + '" nesta conta. É preciso haver exatamente uma.');
   }
   var props = PropertiesService.getScriptProperties();
-  var id = props.getProperty('PLANILHA');
-  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Consultas EPAP - valores');
-  props.setProperty('PLANILHA', ss.getId());
   props.setProperty('AGENDA', agendas[0].getId());
+  Logger.log('Tudo pronto. Planilha: ' + prepararPlanilha_().getUrl());
+}
+
+/**
+ * Cria (ou atualiza) a planilha da conta de valores de quem está a usar o app.
+ * É criada na conta Google dessa pessoa e partilhada só com quem tem a mesma
+ * conta de valores; as outras pessoas do app não a conseguem abrir.
+ */
+function prepararPlanilha_() {
+  var props = PropertiesService.getScriptProperties(), minha = eu_();
+  var id = props.getProperty(chavePlanilha_());
+  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Consultas EPAP - valores');
   ss.setSpreadsheetTimeZone(FUSO);
   Object.keys(ABAS).forEach(function (nome) {
     var aba = ss.getSheetByName(nome) || ss.insertSheet(nome);
@@ -49,11 +62,17 @@ function configurar() {
     // Fora do "if": quem já usava uma versão anterior recebe as colunas novas.
     aba.getRange(1, 1, 1, ABAS[nome].length).setValues([ABAS[nome]]).setFontWeight('bold');
   });
-  var eu = emailAtual_();
   PESSOAS.forEach(function (p) {
-    if (p.email.toLowerCase() !== eu) ss.addEditor(p.email);
+    if (p.email && p.conta === minha.conta && p !== minha) ss.addEditor(p.email);
   });
-  Logger.log('Tudo pronto. Planilha: ' + ss.getUrl());
+  props.setProperty(chavePlanilha_(), ss.getId());
+  return ss;
+}
+
+/* A primeira conta usa a chave das versões anteriores, para não perder dados. */
+function chavePlanilha_() {
+  var conta = eu_().conta;
+  return conta === PESSOAS[0].conta ? 'PLANILHA' : 'PLANILHA_' + conta;
 }
 
 function doGet() {
@@ -78,7 +97,9 @@ function perfil() {
   return JSON.stringify({
     eu: emailAtual_(),
     temPin: !!pinGuardado_(),
-    pessoas: PESSOAS.map(function (p) { return { nome: p.nome, email: p.email.toLowerCase(), foto: p.foto || '' }; })
+    pessoas: PESSOAS.filter(function (p) { return p.email; }).map(function (p) {
+      return { nome: p.nome, email: p.email.toLowerCase(), foto: p.foto || '', comigo: p.conta === eu_().conta };
+    })
   });
 }
 
@@ -113,6 +134,11 @@ function pedir(token, nome, args) {
     trocarPin: trocarPin_, reporPin: reporPin_
   };
   if (!Object.prototype.hasOwnProperty.call(acoes, nome) || !Array.isArray(args)) throw new Error('Pedido inválido.');
+  // Primeiro acesso desta conta de valores: cria a planilha dela.
+  if (!PropertiesService.getScriptProperties().getProperty(chavePlanilha_())) {
+    prop_('AGENDA');
+    comTrava_(function () { if (!PropertiesService.getScriptProperties().getProperty(chavePlanilha_())) prepararPlanilha_(); });
+  }
   return acoes[nome].apply(null, args);
 }
 
@@ -123,7 +149,7 @@ function trocarPin_(atual, novo) {
 /** Quem esqueceu o PIN pede à outra pessoa: no acesso seguinte cria um novo. */
 function reporPin_(email) {
   var p = PESSOAS.filter(function (x) { return x.email.toLowerCase() === email; })[0];
-  if (!p || email === emailAtual_()) throw new Error('Pessoa inválida.');
+  if (!email || !p || email === emailAtual_()) throw new Error('Pessoa inválida.');
   PropertiesService.getScriptProperties().setProperty('REPOR_' + email, 'sim');
   comTrava_(function () { registar_('Repôs o PIN', p.nome, ''); });
   return '{}';
@@ -234,7 +260,7 @@ function guardar_(texto) {
       gravar_('Pagamentos', { id: r.id, chave: p.chave, paciente: p.paciente, data: r.data, valor: r.valor, forma: r.forma, nota: r.nota, por: eu, em: agora, anulado: '' });
       registar_('Recebeu', p.paciente, r.valor.toFixed(2) + ' €, ' + r.forma);
     } else if (!r) {
-      registar_({ '': 'Definiu valor', isento: 'Sem cobrança', faltou: 'Marcou falta', ignorar: 'Ocultou' }[p.estado], p.paciente, valor === '' ? p.data : valor.toFixed(2) + ' €, ' + p.data);
+      registar_({ '': 'Definiu valor', isento: 'Sem cobrança', faltou: 'Marcou falta', ignorar: 'Ocultou', outro: 'De outro médico' }[p.estado], p.paciente, valor === '' ? p.data : valor.toFixed(2) + ' €, ' + p.data);
     }
     return JSON.stringify(valores_());
   });
@@ -308,7 +334,7 @@ function mensagemAberta_(chave, paciente) {
   });
 }
 
-/** Muda o texto usado nas mensagens, para as duas contas. */
+/** Muda o texto usado nas mensagens, para esta conta de valores. */
 function guardarModelo_(texto) {
   exigirAcesso_();
   texto = String(texto).trim();
@@ -341,10 +367,13 @@ function marcar_(texto) {
 
 function emailAtual_() { return Session.getActiveUser().getEmail().toLowerCase(); }
 
-function autorizado_() {
+/** A entrada de PESSOAS de quem está a usar o app, ou undefined. */
+function eu_() {
   var eu = emailAtual_();
-  return !!eu && PESSOAS.some(function (p) { return p.email.toLowerCase() === eu; });
+  return eu ? PESSOAS.filter(function (p) { return p.email.toLowerCase() === eu; })[0] : undefined;
 }
+
+function autorizado_() { return !!eu_(); }
 
 function exigirAcesso_() { if (!autorizado_()) throw new Error('Esta conta Google não tem acesso.'); }
 
@@ -360,7 +389,7 @@ function agenda_() {
   return a;
 }
 
-function aba_(nome) { return SpreadsheetApp.openById(prop_('PLANILHA')).getSheetByName(nome); }
+function aba_(nome) { return SpreadsheetApp.openById(prop_(chavePlanilha_())).getSheetByName(nome); }
 
 function agora_() { return Utilities.formatDate(new Date(), FUSO, 'yyyy-MM-dd HH:mm'); }
 
@@ -440,7 +469,7 @@ function valores_() {
     mensagens: ler_('Mensagens'),
     modelo: (ler_('Config').filter(function (c) { return c.chave === 'mensagem'; })[0] || { texto: '' }).texto,
     historico: ler_('Historico').slice(-40).reverse(),
-    planilha: SpreadsheetApp.openById(prop_('PLANILHA')).getUrl()
+    planilha: SpreadsheetApp.openById(prop_(chavePlanilha_())).getUrl()
   };
 }
 
