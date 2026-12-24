@@ -24,21 +24,25 @@ button:disabled{opacity:.55}
 h1,h2,h3,p{margin:0}
 [hidden]{display:none!important}
 .larg{max-width:1040px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
-#topo{background:var(--rosa);color:#fff;padding-block:calc(10px + env(safe-area-inset-top,0px)) 18px}
+#topo{position:relative;overflow-x:clip;background:var(--rosa);color:#fff;padding-block:calc(10px + env(safe-area-inset-top,0px)) 18px}
 #topo :focus-visible{outline-color:#fff}
 .mes{display:flex;align-items:center;gap:2px}
 .mes h1{font-size:20px;font-weight:700;flex:1}
 .mes button{min-width:44px;font-size:26px;line-height:1}
 .mes .hj{font-size:15px;font-weight:600;border:1px solid #ffffff80;border-radius:22px;padding:0 14px}
-.heroi{display:grid;gap:18px;padding-top:8px}
-.total{font-size:clamp(42px,12vw,60px);font-weight:700;line-height:1.05}
+.heroi{position:relative;display:grid;gap:14px;padding-top:4px}
+.heroi>*{position:relative}
+.fundo{position:absolute!important;right:-14px;top:-30px;font-size:min(50vw,270px);line-height:1;font-weight:700;letter-spacing:-.06em;color:#ffffff17;pointer-events:none}
+.total{font-weight:700;line-height:.9;letter-spacing:-.045em;margin-top:8px;white-space:nowrap;font-size:min(124px,calc((100vw - 32px)/(var(--n)*.6 + 1.1)))}
+.total small{font-size:max(20px,.24em);letter-spacing:0;font-weight:600;margin-left:.08em}
 .dias{display:flex;gap:2px}
 .dias button{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:118px;padding:0;font-size:13px}
 .dias i{display:block;border-radius:3px 3px 0 0;background:#ffffff66;margin-bottom:5px}
 .dias [aria-pressed=true] i{background:#fff}.dias [aria-pressed=true]{font-weight:700}
 .dias span{height:18px;width:100%;display:flex;justify-content:center;white-space:nowrap}
-.somames{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid #ffffff66;padding-top:12px;font-weight:600}
-.somames b{font-size:26px;line-height:1.1}
+.somames{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);color:var(--ink);border-radius:18px;padding:14px 18px;margin-bottom:-52px;font-size:15px;box-shadow:0 16px 34px -16px #2b1420a0;z-index:2}
+.somames b{font-size:32px;line-height:1.1;letter-spacing:-.02em}
+body:has(.somames) #corpo{padding-top:40px}
 .diat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:7px}
 .fecho{background:var(--rosa);color:#fff;border-radius:16px;padding:16px 18px;margin:24px 0 8px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-weight:600}
 .fecho b{font-size:30px;line-height:1.1}
@@ -78,25 +82,25 @@ input,select,textarea{width:100%;min-height:48px;border:1px solid var(--line);bo
 .zap{background:light-dark(#1a7a45,#1f7f4b);color:#fff;border-radius:12px;font-weight:700;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .zap.feita{background:none;color:var(--ok);border:1px solid currentColor}
 .zap svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.todas{width:100%;margin-top:12px;min-height:50px}
+.todas{margin-top:6px;background:none;color:var(--ok);padding:0}
 .balao{background:var(--okf);border-radius:4px 16px 16px 16px;padding:12px 14px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 textarea{min-height:170px;resize:vertical;line-height:1.45}
-body.fora{background:var(--rosa);padding:0}
+body.fora{padding:0}
 body.fora>:not(#login):not(script){display:none}
 body:not(.fora) #login{display:none}
-#login{min-height:100dvh;color:#fff;display:grid;align-content:center;padding:max(24px,env(safe-area-inset-top,0px)) 20px max(24px,env(safe-area-inset-bottom,0px))}
-#login>div{width:100%;max-width:400px;margin:auto}
-#login h1{font-size:36px;line-height:1.05;font-weight:700}
-#login :focus-visible{outline-color:#fff}
-.perfis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 4px}
-.perfis button{border-radius:18px;padding:18px 10px;background:#ffffff24;display:grid;justify-items:center;gap:10px;font-weight:700;font-size:17px;line-height:1.2}
-.perfis .ini{width:64px;height:64px;font-size:22px;background:#ffffff33;color:#fff}
-.perfis [aria-pressed=true]{background:#fff;color:#7d1a40}.perfis [aria-pressed=true] .ini{background:#8f2450}
-#login label{display:block;font-weight:600;margin-top:16px}
-#login input{margin-top:6px;background:#fff;color:#2b1420;border:0;min-height:60px;font-size:28px;font-weight:700;text-align:center;letter-spacing:.4em}
-#login .cheio{width:100%;margin-top:16px;min-height:54px;background:#2b1420}
-#login .erro{color:#fff;background:#00000038;border-radius:12px;padding:10px 14px}
-#login .txt{color:#fff;text-decoration:underline}
+#login{min-height:100dvh}
+.lt{background:var(--rosa);color:#fff;text-align:center;padding:calc(36px + env(safe-area-inset-top,0px)) 0 0;overflow:hidden}
+.lt p{font-size:15px;font-weight:600}
+.lt h1{font-size:min(36vw,230px);line-height:1;font-weight:700;letter-spacing:-.05em;padding:0 0 44px;margin:0;white-space:nowrap}
+.lb{max-width:440px;margin:auto;padding:0 20px calc(28px + env(safe-area-inset-bottom,0px));position:relative}
+.lb #entrada>p:first-child{padding-top:28px}
+.perfis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:-46px 0 6px}
+.perfis button{border-radius:20px;padding:18px 10px 16px;background:var(--soft);display:grid;justify-items:center;gap:10px;font-weight:700;font-size:17px;line-height:1.2;box-shadow:0 14px 30px -12px #2b142080}
+.perfis .ini{width:60px;height:60px;font-size:22px;background:var(--bg)}
+.perfis [aria-pressed=true]{background:#2b1420;color:#fff}.perfis [aria-pressed=true] .ini{background:var(--rosa);color:#fff}
+#login label{display:block;font-size:15px;font-weight:600;margin-top:18px}
+#login input{margin-top:6px;min-height:72px;font-size:38px;font-weight:700;text-align:center;letter-spacing:.35em}
+#login .cheio{width:100%;margin-top:16px;min-height:56px;font-size:17px}
 #login p{margin-top:10px}
 #conta{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;background:#ffffff2e;font-size:15px;font-weight:700}
 .fp{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:7px;padding:2px 8px;background:var(--soft);color:var(--ink);white-space:nowrap}
@@ -110,7 +114,17 @@ body:not(.fora) #login{display:none}
 .numeros button,.numeros div{text-align:left;border-radius:16px;padding:14px 16px;background:var(--soft)}
 .numeros b{display:block;font-size:26px;line-height:1.15}
 .numeros .falta{background:var(--faltaf)}
-.tres>:first-child{grid-column:1/-1}
+.acao{display:flex;justify-content:space-between;align-items:center;width:100%;background:#2b1420;color:#fff;border-radius:18px;padding:12px 20px;margin-top:18px;font-weight:700;font-size:18px;text-align:left}
+.acao b{font-size:52px;line-height:1;letter-spacing:-.04em}
+:root[data-theme=dark] .somames{background:#3a1f2c}
+:root[data-theme=dark] .acao,:root[data-theme=dark] .prox{background:#f7eaf0;color:#2b1420}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .somames{background:#3a1f2c}:root:not([data-theme=light]) :is(.acao,.prox){background:#f7eaf0;color:#2b1420}}
+.finas{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;padding-top:8px}
+.finas button{padding:0;font-size:15px;color:var(--mut)}.finas b{color:var(--ink)}
+.prox{grid-template-columns:minmax(0,1fr) auto!important;background:#2b1420;color:#fff;border:0!important;border-radius:20px;padding:16px 18px!important;margin:12px 0;box-shadow:0 18px 34px -18px #2b1420}
+.prox time{grid-column:1/-1;color:inherit;font-size:64px;font-weight:700;line-height:.9;letter-spacing:-.05em}
+.prox time small{display:inline;font-size:15px;font-weight:600;letter-spacing:0;color:inherit;margin-left:10px}
+.prox strong{font-size:20px;line-height:1.2}.prox span small{color:inherit;opacity:.8}
 .colunas{display:grid;gap:0 48px}
 .forma{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
 .forma i{display:block;height:14px;border-radius:4px;background:var(--rosa)}
@@ -143,11 +157,11 @@ fieldset label:has(:focus-visible){outline:3px solid var(--link);outline-offset:
 body:has(#aviso:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #aviso{pointer-events:none}
 #aviso button{pointer-events:auto;font-weight:700;text-decoration:underline}
-@media(min-width:700px){dialog{margin:auto;border-radius:22px}.heroi{grid-template-columns:1fr 1.6fr;align-items:end}.somames{grid-column:1/-1}.numeros{grid-template-columns:repeat(3,1fr)}.tres>:first-child{grid-column:auto}.colunas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:700px){dialog{margin:auto;border-radius:22px}.heroi{grid-template-columns:auto minmax(0,1fr);gap:14px 48px;align-items:end}.somames{grid-column:1/-1}.colunas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body class="fora">
-<section id="login"><div><h1>Consultas EPAP</h1><div id="entrada" aria-live="polite"><p>A abrir…</p></div></div></section>
+<section id="login"><div class="lt"><p>Consultas</p><h1>EPAP</h1></div><div class="lb"><div id="entrada" aria-live="polite"><p>A abrir…</p></div></div></section>
 <header id="topo"><div class="larg">
   <div class="mes"><h1 id="mes"></h1><button id="hj" class="hj">Hoje</button><button id="ant">‹</button><button id="seg">›</button><button id="conta" aria-label="A minha conta"></button></div>
   <div id="faixa"></div>
@@ -408,7 +422,8 @@ function heroi() {
   const m = mes(), n = Number(ultimoDia(m).slice(8));
   const ds = Array.from({ length: n }, (_, i) => m + '-' + String(i + 1).padStart(2, '0')).map(d => [d, recebidoEm(d)]);
   const max = Math.max(1, ...ds.map(x => x[1])), atual = Number(dia.slice(8));
-  return '<div class="heroi"><div><p>' + esc(dia === hoje() ? 'Recebido hoje' : 'Recebido em ' + fmt(dia, { day: 'numeric', month: 'long' })) + '</p><p class="total">' + (eventos ? euros(recebidoEm(dia)) : '–') + '</p><div class="fps">' + porForma(valores.pagamentos.filter(p => p.data === dia)).map(x => selo(x[0], x[1])).join('') + '</div></div><div class="dias">' +
+  const [int, dec] = euros(recebidoEm(dia)).split(',');
+  return '<div class="heroi"><div class="fundo" aria-hidden="true">' + esc(maiuscula(fmt(dia, { month: 'short' }).slice(0, 3))) + '</div><div><p>' + esc(dia === hoje() ? 'Recebido hoje' : 'Recebido em ' + fmt(dia, { day: 'numeric', month: 'long' })) + '</p><p class="total" style="--n:' + int.length + '">' + (eventos ? esc(int) + '<small>,' + esc(dec) + '</small>' : '–') + '</p><div class="fps">' + porForma(valores.pagamentos.filter(p => p.data === dia)).map(x => selo(x[0], x[1])).join('') + '</div></div><div class="dias">' +
     ds.map((x, i) => '<button data-dia="' + x[0] + '" aria-pressed="' + (x[0] === dia) + '" aria-label="' + esc(fmt(x[0], { day: 'numeric', month: 'long' }) + ', ' + euros(x[1])) + '"><i style="height:' + Math.max(3, Math.round(x[1] / max * 90)) + 'px"></i><span>' +
       (i + 1 === atual || ([1, 5, 10, 15, 20, 25, 30].includes(i + 1) && Math.abs(i + 1 - atual) > 1) ? i + 1 : '') + '</span></button>').join('') +
     '</div><div class="somames"><span>Total de ' + esc(nomeMes(m)) + '</span><b>' + (eventos ? euros(recebidoEm(m)) : '–') + '</b></div></div>';
@@ -418,8 +433,8 @@ function vistaResumo(cs) {
   const reg = cs.filter(e => e.s.tipo === 'registar').sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
   const feitas = cs.filter(e => !['ocultas', 'faltou'].includes(e.s.tipo)).length;
   const ms = [-1, -2, -3, -4, -5].map(n => maisMes(mes(), n)).map(m => [m, recebidoEm(m)]).filter(x => x[1]);
-  return '<div class="numeros tres"><div class="falta">Falta receber<b>' + euros(soma(devem, p => p.falta)) + '</b></div>' +
-    '<button data-ir="registar">Por registar<b>' + reg.length + '</b></button><button data-ir="todas">Consultas no mês<b>' + feitas + '</b></button></div>' +
+  return (reg.length ? '<button class="acao" data-ir="registar"><span>Registar consultas</span><b>' + reg.length + '</b></button>' : '') +
+    '<div class="finas"><button data-aba="pacientes">Falta receber <b>' + euros(soma(devem, p => p.falta)) + '</b></button><button data-ir="todas">Consultas no mês <b>' + feitas + '</b></button></div>' +
     '<div class="colunas"><section><h2 class="dia">Por registar</h2>' + (reg.length ? reg.slice(0, 5).map(e => linhaConsulta(e, true)).join('') +
       (reg.length > 5 ? '<button class="txt" data-ir="registar">Ver as ' + reg.length + '</button>' : '') : '<p class="nota">Tudo em dia neste mês.</p>') + '</section>' +
     '<section><h2 class="dia">Quem falta pagar</h2>' + (devem.length ? devem.slice(0, 5).map(linhaPaciente).join('') +
@@ -438,7 +453,7 @@ function faixaSemana(cs) {
       esc(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + plural(l.length, 'consulta', 'consultas') + (pend ? ', há valores por registar' : '')) + '">' + esc(fmt(d, { weekday: 'short' }).slice(0, 3)) + '<b>' + Number(d.slice(8)) + '</b><i></i></button>';
   }).join('') + '</div>';
 }
-const linhaConsulta = (e, comDia) => '<button class="linha" data-chave="' + esc(e.chave) + '"><time>' + esc(e.hora) + '<small>' + esc(comDia ? curto(e.data) : e.fim) + '</small></time><span><strong>' + esc(e.nome) + '</strong>' +
+const linhaConsulta = (e, comDia, prox) => '<button class="linha' + (prox ? ' prox' : '') + '" data-chave="' + esc(e.chave) + '"><time>' + esc(e.hora) + '<small>' + esc(prox ? 'a seguir, até às ' + e.fim : comDia ? curto(e.data) : e.fim) + '</small></time><span><strong>' + esc(e.nome) + '</strong>' +
   (e.detalhe ? '<small>' + esc(e.detalhe) + '</small>' : '') + (e.s.pags.length ? '<span class="fps">' + porForma(e.s.pags).map(x => selo(x[0])).join('') + '</span>' : '') + '</span>' + etiqueta(e.s) + '</button>';
 const notaDia = n => '<p class="nota">' + esc(n.titulo) + ' (dia todo)</p>';
 const porHora = (a, b) => a.hora.localeCompare(b.hora);
@@ -453,7 +468,7 @@ function vistaDia(cs) {
   if (av.length) html += '<button class="zap todas" data-mensagens>' + BALAO + 'Mensagens do dia' + (abertas ? ' (' + abertas + ' de ' + av.length + ')' : '') + '</button>';
   let marcado = dia !== hoje();
   const agora = '<div class="agora">' + horaAgora() + '</div>';
-  l.forEach(e => { if (!marcado && e.hora > horaAgora()) { html += agora; marcado = true; } html += linhaConsulta(e); });
+  l.forEach(e => { if (!marcado && e.hora > horaAgora()) { html += agora + linhaConsulta(e, false, true); marcado = true; } else html += linhaConsulta(e); });
   return html + (marcado ? '' : agora);
 }
 function vistaMes(cs, q) {
