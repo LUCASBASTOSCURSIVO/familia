@@ -16,7 +16,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
-  padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));font-variant-numeric:tabular-nums}
+  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;min-height:44px}
 button:disabled{opacity:.55}
@@ -132,11 +132,21 @@ body:not(.fora) #login{display:none}
 .colunas{display:grid;gap:0 48px}
 .forma{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
 .forma i{display:block;height:14px;border-radius:4px;background:var(--rosa)}
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
-nav div{display:grid;grid-template-columns:repeat(4,1fr);padding-inline:6px!important}
-nav button{min-height:64px;font-weight:600;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+nav{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;z-index:6}
+.pilula{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#2b1420;border-radius:24px;padding:5px;box-shadow:0 14px 34px -10px #2b1420b0}
+.pilula::before{content:"";position:absolute;inset:5px auto 5px 5px;width:calc((100% - 10px)/5);border-radius:19px;background:#ffffff26;transform:translateX(calc(var(--i,0)*100%));transition:transform .28s cubic-bezier(.3,1.2,.4,1)}
+nav [data-aba]{position:relative;min-height:56px;font-weight:600;font-size:12px;color:#dcc5cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+#mais{position:relative;width:52px;height:52px;min-height:52px;padding:0;margin:auto;border-radius:50%;background:var(--rosa);color:#fff;display:grid;place-items:center}
+#mais svg{transition:transform .22s}#mais[aria-expanded=true] svg{transform:rotate(45deg)}
+#menu{position:absolute;inset:auto 0 calc(100% + 10px);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:24px;background:var(--rosa);transform-origin:50% 100%;transition:transform .22s cubic-bezier(.3,1.2,.4,1),opacity .15s,visibility .22s}
+#menu button{min-height:84px;padding:10px;border-radius:16px;background:#ffffff24;color:#fff;font-weight:600;font-size:15px;line-height:1.2;display:grid;justify-items:center;align-content:center;gap:6px}
+#menu:not(.on){transform:scale(.25);opacity:0;visibility:hidden}
+#veu{position:fixed;inset:0;z-index:5;background:#1a0a12a8}
+:root[data-theme=dark] .pilula{background:#3a1f2c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pilula{background:#3a1f2c}}
+@media(prefers-reduced-motion:reduce){.pilula::before,#menu,#mais svg{transition:none}}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-nav [aria-current=page]{color:var(--link)}
+nav [aria-current=page]{color:#fff}
 .cheio{background:var(--rosa);color:#fff;border-radius:12px;font-weight:700;padding:0 18px;min-height:48px}
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:22px 22px 0 0;overflow-y:auto}
 dialog::backdrop{background:#1a0a12a8}
@@ -157,8 +167,8 @@ fieldset label:has(:focus-visible){outline:3px solid var(--link);outline-offset:
 .txt{color:var(--link);font-weight:600;padding:0;display:inline-flex;align-items:center;min-height:44px}
 .erro{color:var(--link);font-weight:600;margin-top:12px}
 .erro:empty{display:none}
-#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 16px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
-body:has(#aviso:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 16px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+body:has(#aviso:not([hidden])){padding-bottom:calc(172px + env(safe-area-inset-bottom,0px))}
 #aviso{pointer-events:none}
 #aviso button{pointer-events:auto;font-weight:700;text-decoration:underline}
 @media(min-width:700px){dialog{margin:auto;border-radius:22px}.heroi{grid-template-columns:auto minmax(0,1fr);gap:14px 48px;align-items:end}.somames{grid-column:1/-1}.colunas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -179,9 +189,16 @@ body:has(#aviso:not([hidden])){padding-bottom:calc(150px + env(safe-area-inset-b
   <div class="chips" id="chips"></div>
   <div id="lista"><p class="vazio">A carregar a agenda…</p></div>
 </main>
-<nav aria-label="Secções"><div class="larg">
+<div id="veu" hidden></div>
+<nav aria-label="Secções"><div id="menu" role="group" aria-label="Novo">
+  <button data-acao="marcar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500v4M16 3.500v4M12 13v4.500M9.750 15.250h4.500"/></svg>Marcar consulta</button>
+  <button data-acao="receber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.500h18v11H3z"/><circle cx="12" cy="12" r="2.500"/></svg>Registar valor</button>
+  <button data-acao="avisar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19z"/></svg>Mensagens de hoje</button>
+  <button data-acao="procurar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>Procurar paciente</button>
+</div><div class="pilula">
   <button data-aba="resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-6"/></svg>Resumo</button>
   <button data-aba="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500v4M16 3.500v4"/></svg>Agenda</button>
+  <button id="mais" aria-label="Abrir ações" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <button data-aba="pacientes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg>Pacientes</button>
   <button data-aba="recebidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.500h18v11H3z"/><circle cx="12" cy="12" r="2.500"/></svg>Recebidos</button>
 </div></nav>
@@ -325,7 +342,7 @@ function bloquear(aviso) {
   const s = sessao;
   sessao = ''; pedido++; versao++; aberta = null; eventos = null;
   valores = { consultas: [], pagamentos: [], historico: [], contactos: [], mensagens: [], modelo: '', planilha: '' };
-  $('dlg').close(); $('folha').innerHTML = ''; $('busca').value = ''; $('aviso').hidden = true;
+  abrirMenu(false); $('dlg').close(); $('folha').innerHTML = ''; $('busca').value = ''; $('aviso').hidden = true;
   $('lista').innerHTML = '<p class="vazio">A carregar a agenda…</p>';
   render();
   document.body.classList.add('fora');
@@ -404,7 +421,8 @@ function render() {
   }
   $('hj').hidden = aba === 'pacientes' || (semana || aba === 'resumo' ? dia === hoje() : mes() === hoje().slice(0, 7));
   $('faixa').innerHTML = aba === 'resumo' ? heroi() : semana ? faixaSemana(cs) : '';
-  document.querySelectorAll('nav button').forEach(b => b.dataset.aba === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  document.querySelector('.pilula').style.setProperty('--i', { resumo: 0, agenda: 1, pacientes: 3, recebidos: 4 }[aba]);
+  document.querySelectorAll('nav [data-aba]').forEach(b => b.dataset.aba === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('barra').hidden = aba === 'resumo';
   $('busca').hidden = semana;
   $('modos').hidden = !agenda;
@@ -751,6 +769,21 @@ $('ant').onclick = () => passo(-1);
 $('seg').onclick = () => passo(1);
 $('hj').onclick = () => { focar = true; irPara(hoje()); };
 $('nova').onclick = abrirNova;
+function abrirMenu(sim) {
+  $('menu').classList.toggle('on', sim);
+  $('veu').hidden = !sim;
+  $('mais').setAttribute('aria-expanded', sim);
+  $('mais').setAttribute('aria-label', sim ? 'Fechar ações' : 'Abrir ações');
+}
+$('mais').onclick = () => abrirMenu($('veu').hidden);
+$('veu').onclick = () => abrirMenu(false);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('veu').hidden) { abrirMenu(false); $('mais').focus(); } });
+const ACOES = {
+  marcar: () => abrirNova(),
+  receber: () => { aba = 'agenda'; modo = 'mes'; filtro = 'registar'; $('busca').value = ''; if (mes() !== hoje().slice(0, 7)) irPara(hoje()); else render(); scrollTo(0, 0); },
+  avisar: () => { aba = 'agenda'; modo = 'dia'; filtro = 'todas'; $('busca').value = ''; focar = true; irPara(hoje()); if (eventos) abrirMensagens(); },
+  procurar: () => { aba = 'pacientes'; $('busca').value = ''; render(); scrollTo(0, 0); $('busca').focus(); }
+};
 $('conta').onclick = abrirConta;
 $('busca').oninput = render;
 $('dlg').addEventListener('input', () => { ajustarForm(); verModelo(); });
@@ -764,7 +797,9 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b) { if (ev.target === $('dlg')) $('dlg').close(); return; }
   const d = b.dataset;
-  if (d.perfil) verLogin('', d.perfil === conta.eu ? '' : d.perfil);
+  if (b.id !== 'mais') abrirMenu(false);
+  if (d.acao) ACOES[d.acao]();
+  else if (d.perfil) verLogin('', d.perfil === conta.eu ? '' : d.perfil);
   else if ('esqueci' in d) $('eerro').textContent = 'Peça a ' + conta.pessoas.filter(p => p.email !== conta.eu).map(p => p.nome).join(' ou ') + ' que abra a conta no app e toque em "' + eu().nome + ' esqueceu o PIN". Depois reabra esta página.';
   else if ('reabrir' in d) abrirLogin();
   else if ('sair' in d) bloquear('');
