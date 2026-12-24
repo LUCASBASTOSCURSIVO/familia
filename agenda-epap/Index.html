@@ -255,7 +255,7 @@ const msgDe = e => valores.mensagens.find(m => m.chave === chaveMsg(e));
 const paraAvisar = d => consultas().filter(e => e.data === d && !['ocultas', 'faltou'].includes(e.s.tipo)).sort(porHora);
 function botaoZap(e) {
   const tel = telDe(e.nome, e.titulo);
-  return tel ? '<a class="zap' + (msgDe(e) ? ' feita' : '') + '" target="_blank" rel="noopener" data-zap="' + esc(e.chave) + '" href="https://wa.me/' + esc(tel) + '?text=' + encodeURIComponent(textoMsg(e)) + '" aria-label="' + esc('WhatsApp para ' + e.nome) + '">' + BALAO + (msgDe(e) ? 'Repetir' : 'Enviar') + '</a>' :
+  return tel ? '<a class="zap' + (msgDe(e) ? ' feita' : '') + '" target="_blank" rel="noopener noreferrer" data-zap="' + esc(e.chave) + '" href="https://wa.me/' + esc(tel) + '?text=' + encodeURIComponent(textoMsg(e)) + '" aria-label="' + esc('WhatsApp para ' + e.nome) + '">' + BALAO + (msgDe(e) ? 'Repetir' : 'Enviar') + '</a>' :
     '<button class="txt" data-tel="' + esc(e.nome) + '" data-titulo="' + esc(e.titulo) + '">Pôr telefone</button>';
 }
 function abrirMensagens() {
@@ -401,7 +401,7 @@ const linhaPag = (p, nome) => '<button class="linha duas" data-pag="' + esc(p.id
 const recentes = l => l.slice().sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em));
 function vistaRecebidos(q) {
   const l = recentes(valores.pagamentos.filter(p => p.data.startsWith(mes()) && (!formaVista || p.forma === formaVista) && simples(pacienteDe(p)).includes(q)));
-  const lig = /^https:/.test(valores.planilha) ? '<p style="padding:14px 0"><a class="txt" target="_blank" rel="noopener" href="' + esc(valores.planilha) + '">Abrir a planilha com todos os valores</a></p>' : '';
+  const lig = /^https:/.test(valores.planilha) ? '<p style="padding:14px 0"><a class="txt" target="_blank" rel="noopener noreferrer" href="' + esc(valores.planilha) + '">Abrir a planilha com todos os valores</a></p>' : '';
   if (!l.length) return '<p class="vazio">Nenhum valor recebido para mostrar.</p>' + lig;
   const f = porForma(l).sort((a, b) => b[1] - a[1]);
   const dias = [...new Set(l.map(p => p.data))];
@@ -473,7 +473,7 @@ function abrirPaciente(k) {
   const msg = 'Olá, ' + p.nome.split(' ')[0] + '. Lembramos que há um valor de ' + euros(p.falta) + ' por regularizar. Obrigado.';
   $('folha').innerHTML = topo(p.nome, [p.tel && '+' + p.tel, p.faltas && plural(p.faltas, 'falta', 'faltas')].filter(Boolean).join(' · ')) +
     '<div class="numeros" style="grid-template-columns:1fr 1fr"><div>Recebido<b>' + euros(p.pago) + '</b></div><div' + (p.falta ? ' class="falta"' : '') + '>Falta<b>' + euros(p.falta) + '</b></div></div>' +
-    '<div class="extra"><button class="txt" data-trat>Novo tratamento</button>' + (p.tel ? '<a class="txt" target="_blank" rel="noopener" href="https://wa.me/' + esc(p.tel) + (p.falta ? '?text=' + encodeURIComponent(msg) : '') + '">' + (p.falta ? 'Cobrar no WhatsApp' : 'Abrir WhatsApp') + '</a>' : '') + '<button class="txt" data-tel="' + esc(p.nome) + '" data-titulo="' + esc(p.tel) + '">' + (p.tel ? 'Mudar telefone' : 'Pôr telefone') + '</button></div>' +
+    '<div class="extra"><button class="txt" data-trat>Novo tratamento</button>' + (p.tel ? '<a class="txt" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(p.tel) + (p.falta ? '?text=' + encodeURIComponent(msg) : '') + '">' + (p.falta ? 'Cobrar no WhatsApp' : 'Abrir WhatsApp') + '</a>' : '') + '<button class="txt" data-tel="' + esc(p.nome) + '" data-titulo="' + esc(p.tel) + '">' + (p.tel ? 'Mudar telefone' : 'Pôr telefone') + '</button></div>' +
     '<h3 class="dia">Consultas e tratamentos</h3>' + itens.map(e => '<button class="linha duas" data-chave="' + esc(e.chave) + '"><span><strong>' + esc(e.chave.startsWith('trat:') ? e.detalhe || 'Tratamento' : 'Consulta') + '</strong><small>' + esc(fmt(e.data, { day: 'numeric', month: 'short', year: 'numeric' }) + (e.hora ? ', ' + e.hora : '')) + '</small></span>' + etiqueta(e.s) + '</button>').join('') +
     '<h3 class="dia">Recebimentos</h3>' + (p.pags.length ? recentes(p.pags).map(x => linhaPag(x)).join('') : '<p class="nota">Ainda nenhum.</p>');
   mostrar();

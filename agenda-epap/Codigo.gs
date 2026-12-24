@@ -22,6 +22,7 @@ var FORMAS = ['Dinheiro', 'MB WAY', 'Transferência IBAN', 'Multibanco', 'Cartã
 
 /** Executar UMA vez no editor. Repetir não apaga nada. */
 function configurar() {
+  exigirAcesso_(); // esta função também é acessível a partir da página
   var agendas = CalendarApp.getCalendarsByName(NOME_AGENDA);
   if (agendas.length !== 1) {
     throw new Error('Encontrei ' + agendas.length + ' agendas com o nome "' + NOME_AGENDA + '" nesta conta. É preciso haver exatamente uma.');
@@ -87,9 +88,10 @@ function carregar(de, ate) {
 
 /** Guarda valor/estado da consulta e, se vier, um novo recebimento. */
 function guardar(texto) {
-  var p = JSON.parse(texto);
   exigirAcesso_();
-  if (!p.chave || !p.paciente) throw new Error('Consulta inválida.');
+  var p = objeto_(texto);
+  p.chave = texto_(p.chave, 500, 'Consulta');
+  p.paciente = texto_(p.paciente, 300, 'Nome');
   data_(p.data, '00:00');
   if (ESTADOS.indexOf(p.estado) < 0) throw new Error('Estado inválido.');
   var valor = p.valor === null ? '' : dinheiro_(p.valor, 0);
@@ -111,7 +113,7 @@ function guardar(texto) {
 /** Corrige um recebimento; o valor anterior fica no histórico. */
 function corrigir(texto) {
   exigirAcesso_();
-  var r = recebimento_(JSON.parse(texto));
+  var r = recebimento_(objeto_(texto));
   return comTrava_(function () {
     var antigo = ler_('Pagamentos').filter(function (x) { return x.id === r.id && !x.anulado; })[0];
     if (!antigo) throw new Error('Recebimento não encontrado.');
@@ -156,7 +158,8 @@ function remarcar(chave, dia, hora) {
 /** Guarda o telefone de um paciente, só dígitos e com indicativo do país. */
 function guardarTelefone(chave, paciente, telefone) {
   exigirAcesso_();
-  if (!chave || !paciente) throw new Error('Paciente inválido.');
+  chave = texto_(chave, 300, 'Paciente');
+  paciente = texto_(paciente, 300, 'Nome');
   if (!/^(\d{8,15})?$/.test(telefone)) throw new Error('Telefone inválido.');
   return comTrava_(function () {
     gravar_('Contactos', { chave: chave, paciente: paciente, telefone: telefone, por: emailAtual_(), em: agora_() });
@@ -167,7 +170,8 @@ function guardarTelefone(chave, paciente, telefone) {
 /** Regista que a conversa foi aberta; o envio em si é feito no WhatsApp. */
 function mensagemAberta(chave, paciente) {
   exigirAcesso_();
-  if (!chave || !paciente) throw new Error('Consulta inválida.');
+  chave = texto_(chave, 600, 'Consulta');
+  paciente = texto_(paciente, 300, 'Nome');
   return comTrava_(function () {
     gravar_('Mensagens', { chave: chave, paciente: paciente, por: emailAtual_(), em: agora_() });
     return JSON.stringify(valores_());
@@ -188,16 +192,16 @@ function guardarModelo(texto) {
 /** Marca uma consulta nova no Google Agenda. */
 function marcar(texto) {
   exigirAcesso_();
-  var p = JSON.parse(texto);
-  var nome = String(p.nome || '').trim();
+  var p = objeto_(texto);
+  var nome = String(p.nome || '').trim().slice(0, 200);
   var min = Number(p.duracao);
   if (!nome) throw new Error('Escreva o nome do paciente.');
   if (!(min >= 5 && min <= 600)) throw new Error('Duração inválida.');
   var ini = data_(p.data, p.hora);
-  var titulo = 'Consulta ' + nome + (p.nota ? ' - ' + String(p.nota).trim() : '');
+  var titulo = 'Consulta ' + nome + (p.nota ? ' - ' + String(p.nota).trim().slice(0, 200) : '');
   var agenda = agenda_();
   naAgenda_(function () {
-    agenda.createEvent(titulo, ini, new Date(ini.getTime() + min * 60000), { location: String(p.local || '') });
+    agenda.createEvent(titulo, ini, new Date(ini.getTime() + min * 60000), { location: String(p.local || '').slice(0, 300) });
   });
   comTrava_(function () { registar_('Marcou', nome, p.data + ' ' + p.hora); });
   return '{}';
@@ -240,12 +244,23 @@ function dinheiro_(v, minimo) {
   return Math.round(v * 100) / 100;
 }
 
+function objeto_(texto) {
+  var o = JSON.parse(texto);
+  if (!o || typeof o !== 'object') throw new Error('Pedido inválido.');
+  return o;
+}
+
+function texto_(v, maximo, nome) {
+  if (typeof v !== 'string' || !v.trim() || v.length > maximo) throw new Error(nome + ' em falta ou inválido.');
+  return v;
+}
+
 /** Valida um recebimento vindo da página. */
 function recebimento_(r) {
-  if (!r.id) throw new Error('Recebimento inválido.');
+  r.id = texto_(r.id, 100, 'Recebimento');
   data_(r.data, '00:00');
   if (FORMAS.indexOf(r.forma) < 0) throw new Error('Forma de pagamento inválida.');
-  return { id: String(r.id), data: r.data, valor: dinheiro_(r.valor, 0.01), forma: r.forma, nota: String(r.nota || '').slice(0, 300) };
+  return { id: r.id, data: r.data, valor: dinheiro_(r.valor, 0.01), forma: r.forma, nota: String(r.nota || '').slice(0, 300) };
 }
 
 function naAgenda_(fn) {

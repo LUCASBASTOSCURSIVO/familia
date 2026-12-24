@@ -28,3 +28,10 @@ Depois de mudar o código: executar `configurar` de novo (não apaga nada; cria 
 - As mensagens abrem no WhatsApp com o texto pronto (`wa.me`); o envio é sempre confirmado por quem abriu. Envio automático exigiria a API paga do WhatsApp Business.
 - "Corrigir nome" muda só a ficha daquela consulta, não o Google Agenda.
 - `Consulta Nome - detalhe` aparece como nome e detalhe. Os totais por paciente juntam os nomes iguais.
+
+## Segurança
+
+- Todas as funções acessíveis a partir da página começam por `exigirAcesso_()`; uma função nova sem `_` no fim do nome precisa do mesmo.
+- O app corre com a conta de quem o abre: além da lista `EMAILS`, o próprio Google exige acesso à planilha e à agenda.
+- Tudo o que vem da agenda ou da planilha passa por `esc()` antes de entrar no HTML.
+- Não publicar com "Executar como: Eu": isso retira a segunda barreira.
