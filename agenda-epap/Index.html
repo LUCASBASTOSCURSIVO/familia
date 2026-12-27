@@ -20,6 +20,27 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,-apple-system,
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;min-height:44px}
 button:disabled{opacity:.55}
+button{transition:transform .12s}button:active:not(:disabled){transform:scale(.97)}
+.ocupado::before{content:"";display:inline-block;width:16px;height:16px;margin-right:9px;vertical-align:-2px;border:2.5px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:rodar .7s linear infinite}
+@keyframes rodar{to{transform:rotate(1turn)}}
+@keyframes tremer{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+@keyframes subir{from{transform:translateY(40px);opacity:0}}
+@keyframes pulsar{50%{opacity:.45}}
+dialog[open]{animation:subir .2s ease-out}
+.espera{animation:pulsar 1.2s ease-in-out infinite}.espera i{display:block;height:58px;margin:14px 0;border-radius:14px;background:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.quando{display:flex;align-items:center;min-height:44px}.quando p{margin-right:auto}
+.quando button{width:44px;height:44px;padding:0;font-size:24px}
+.barrinha{display:block;height:6px;margin-top:9px;border-radius:3px;background:#8886;overflow:hidden}.barrinha i{display:block;height:100%;border-radius:3px;background:currentColor}
+.acao span{flex:1;margin-right:20px}.acao small{display:block;font-size:15px;font-weight:500;color:inherit;opacity:.85;margin-top:2px}
+.emdia{display:flex;align-items:center;gap:12px;border-radius:18px;padding:16px 20px;margin-top:18px;background:var(--soft);font-weight:700;font-size:18px}
+.emdia small{display:block;font-weight:500;font-size:15px;color:var(--mut)}
+.certo{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.emdia .certo{width:32px;height:32px;color:var(--ok)}
+summary{cursor:pointer;list-style:none;color:var(--link);font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+details .extra{margin-top:0}.extra a{text-decoration:none}.cab .txt{flex:none}
+#login input[aria-invalid=true]{border-color:#c4122f;box-shadow:0 0 0 3px #c4122f40;animation:tremer .28s}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 h1,h2,h3,p{margin:0}
 [hidden]{display:none!important}
@@ -60,7 +81,7 @@ body:has(.somames) #corpo{padding-top:40px}
 #busca:has(~#modos:not([hidden])){order:3;flex-basis:100%}
 input,select,textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:8px 12px;font-size:16px}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;flex:1}
-.seg button,.seg label{flex:1;border-radius:9px;padding:0 6px;min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer;line-height:1.2}
+.seg button,.seg label{flex:1;border-radius:9px;padding:0 6px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer;line-height:1.2}
 .seg [aria-pressed=true],.seg label:has(:checked){background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #2b142033}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
 .chips button,.formas label{flex:none;border:1px solid var(--line);border-radius:22px;padding:0 13px;min-height:44px;display:inline-flex;align-items:center;font-size:15px;cursor:pointer}
@@ -170,7 +191,8 @@ fieldset label:has(:focus-visible){outline:3px solid var(--link);outline-offset:
 #aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 16px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 body:has(#aviso:not([hidden])){padding-bottom:calc(172px + env(safe-area-inset-bottom,0px))}
 #aviso{pointer-events:none}
-#aviso button{pointer-events:auto;font-weight:700;text-decoration:underline}
+#aviso button{padding:0;flex:none;pointer-events:auto;font-weight:700;text-decoration:underline}
+@media(max-width:350px){#aviso .certo{display:none}}
 @media(min-width:700px){dialog{margin:auto;border-radius:22px}.heroi{grid-template-columns:auto minmax(0,1fr);gap:14px 48px;align-items:end}.somames{grid-column:1/-1}.colunas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
@@ -322,7 +344,7 @@ async function abrirLogin(erro) {
 let aEntrar = false;
 async function entrar() {
   if (aEntrar) return;
-  const pin = $('epin').value, mal = t => { $('eerro').textContent = t; };
+  const pin = $('epin').value, mal = t => { $('eerro').textContent = t; $('epin').setAttribute('aria-invalid', !!t); };
   if (!/^\d{6}$/.test(pin)) return mal('O PIN tem 6 números.');
   if (!conta.temPin && pin !== $('epin2').value) return mal('Os dois PIN não são iguais.');
   const b = $('fe').querySelector('.cheio');
@@ -333,6 +355,7 @@ async function entrar() {
     $('entrada').innerHTML = '';
     $('conta').innerHTML = retrato(eu());
     document.body.classList.remove('fora');
+    $('lista').innerHTML = ESPERA;
     render(); atualizar();
   } catch (e) { mal(erroDe(e)); $('epin').value = ''; $('epin').focus(); }
   finally { aEntrar = b.disabled = false; }
@@ -343,7 +366,7 @@ function bloquear(aviso) {
   sessao = ''; pedido++; versao++; aberta = null; eventos = null;
   valores = { consultas: [], pagamentos: [], historico: [], contactos: [], mensagens: [], modelo: '', planilha: '' };
   abrirMenu(false); $('dlg').close(); $('folha').innerHTML = ''; $('busca').value = ''; $('aviso').hidden = true;
-  $('lista').innerHTML = '<p class="vazio">A carregar a agenda…</p>';
+  $('lista').innerHTML = ESPERA;
   render();
   document.body.classList.add('fora');
   $('entrada').innerHTML = '<p>A abrir…</p>';
@@ -448,7 +471,7 @@ function heroi() {
   const ds = Array.from({ length: n }, (_, i) => m + '-' + String(i + 1).padStart(2, '0')).map(d => [d, recebidoEm(d)]);
   const max = Math.max(1, ...ds.map(x => x[1])), atual = Number(dia.slice(8));
   const [int, dec] = euros(recebidoEm(dia)).split(',');
-  return '<div class="heroi"><div class="fundo" aria-hidden="true">' + esc(maiuscula(fmt(dia, { month: 'short' }).slice(0, 3))) + '</div><div><p>' + esc(dia === hoje() ? 'Recebido hoje' : 'Recebido em ' + fmt(dia, { day: 'numeric', month: 'long' })) + '</p><p class="total" style="--n:' + int.length + '">' + (eventos ? esc(int) + '<small>,' + esc(dec) + '</small>' : '–') + '</p><div class="fps">' + porForma(valores.pagamentos.filter(p => p.data === dia)).map(x => selo(x[0], x[1])).join('') + '</div></div><div class="dias">' +
+  return '<div class="heroi"><div class="fundo" aria-hidden="true">' + esc(maiuscula(fmt(dia, { month: 'short' }).slice(0, 3))) + '</div><div><div class="quando"><p>' + esc(dia === hoje() ? 'Recebido hoje' : 'Recebido em ' + fmt(dia, { day: 'numeric', month: 'long' })) + '</p><button data-dia="' + mais(dia, -1) + '" aria-label="Dia anterior">‹</button>' + (dia < hoje() ? '<button data-dia="' + mais(dia, 1) + '" aria-label="Dia seguinte">›</button>' : '') + '</div><p class="total" style="--n:' + int.length + '">' + (eventos ? esc(int) + '<small>,' + esc(dec) + '</small>' : '–') + '</p><div class="fps">' + porForma(valores.pagamentos.filter(p => p.data === dia)).map(x => selo(x[0], x[1])).join('') + '</div></div><div class="dias">' +
     ds.map((x, i) => '<button data-dia="' + x[0] + '" aria-pressed="' + (x[0] === dia) + '" aria-label="' + esc(fmt(x[0], { day: 'numeric', month: 'long' }) + ', ' + euros(x[1])) + '"><i style="height:' + Math.max(3, Math.round(x[1] / max * 90)) + 'px"></i><span>' +
       (i + 1 === atual || ([1, 5, 10, 15, 20, 25, 30].includes(i + 1) && Math.abs(i + 1 - atual) > 1) ? i + 1 : '') + '</span></button>').join('') +
     '</div><div class="somames"><span>Total de ' + esc(nomeMes(m)) + '</span><b>' + (eventos ? euros(recebidoEm(m)) : '–') + '</b></div></div>';
@@ -458,10 +481,12 @@ function vistaResumo(cs) {
   const reg = cs.filter(e => e.s.tipo === 'registar').sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
   const feitas = cs.filter(e => !['ocultas', 'outro', 'faltou'].includes(e.s.tipo)).length;
   const ms = [-1, -2, -3, -4, -5].map(n => maisMes(mes(), n)).map(m => [m, recebidoEm(m)]).filter(x => x[1]);
-  return (reg.length ? '<button class="acao" data-ir="registar"><span>Registar consultas</span><b>' + reg.length + '</b></button>' : '') +
+  const passadas = cs.filter(e => !['ocultas', 'outro'].includes(e.s.tipo) && e.data + e.hora <= hoje() + horaAgora()).length, prontas = passadas - reg.length;
+  return (reg.length ? '<button class="acao" data-ir="registar"><span>Registar consultas<small>' + prontas + ' de ' + passadas + ' já registadas</small><span class="barrinha"><i style="width:' + Math.round(prontas / passadas * 100) + '%"></i></span></span><b>' + reg.length + '</b></button>' :
+    passadas ? '<div class="emdia">' + CERTO + '<span>Tudo em dia<small>' + (passadas === 1 ? 'A consulta deste mês está registada' : 'As ' + passadas + ' consultas até agora estão registadas') + '</small></span></div>' : '') +
     '<div class="finas"><button data-aba="pacientes">Falta receber <b>' + euros(soma(devem, p => p.falta)) + '</b></button><button data-ir="todas">Consultas no mês <b>' + feitas + '</b></button></div>' +
-    '<div class="colunas"><section><h2 class="dia">Por registar</h2>' + (reg.length ? reg.slice(0, 5).map(e => linhaConsulta(e, true)).join('') +
-      (reg.length > 5 ? '<button class="txt" data-ir="registar">Ver as ' + reg.length + '</button>' : '') : '<p class="nota">Tudo em dia neste mês.</p>') + '</section>' +
+    '<div class="colunas">' + (passadas && !reg.length ? '' : '<section><h2 class="dia">Por registar</h2>' + (reg.length ? reg.slice(0, 5).map(e => linhaConsulta(e, true)).join('') +
+      (reg.length > 5 ? '<button class="txt" data-ir="registar">Ver as ' + reg.length + '</button>' : '') : '<p class="nota">Ainda não houve consultas neste mês.</p>') + '</section>') +
     '<section><h2 class="dia">Quem falta pagar</h2>' + (devem.length ? devem.slice(0, 5).map(linhaPaciente).join('') +
       (devem.length > 5 ? '<button class="txt" data-aba="pacientes">Ver todos os pacientes</button>' : '') : '<p class="nota">Ninguém tem valores em falta.</p>') + '</section></div>' +
     (ms.length ? '<h2 class="dia">Meses anteriores</h2>' + ms.map(x => '<button class="linha duas" data-mes="' + x[0] + '"><span>' + esc(maiuscula(fmt(x[0] + '-15', { month: 'long', year: 'numeric' }))) + '</span><b>' + euros(x[1]) + '</b></button>').join('') : '') +
@@ -544,12 +569,23 @@ function vistaRecebidos(q) {
 
 /* ---------- Folhas ---------- */
 const topo = (t, sub) => '<div class="cab"><div><h2 id="dlgt">' + esc(t) + '</h2><p class="nota">' + esc(sub) + '</p></div><button class="txt" data-fechar>Fechar</button></div>';
+const ESPERA = '<div class="espera" role="status"><span class="sr">A carregar a agenda…</span>' + '<i></i>'.repeat(5) + '</div>';
+const CERTO = '<svg class="certo" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const erroP = '<p class="erro" id="ferro" role="alert"></p>';
-const mostrar = () => { if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; };
+const mostrar = () => { if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; sujo = false; };
 const formas = f => '<fieldset><legend>Forma de pagamento</legend><div class="formas">' + FORMAS.map(x => '<label><input type="radio" name="forma" value="' + x + '"' + (x === f ? ' checked' : '') + '>' + x + '</label>').join('') + '</div></fieldset>';
 const dataNota = (d, n) => '<div class="par"><label class="c">Data<input id="fdata" type="date" value="' + esc(d) + '"></label><label class="c">Nota<input id="fnota" maxlength="300" placeholder="Opcional" value="' + esc(n) + '"></label></div>';
 
 /* e: consulta da agenda, ficha antiga ou tratamento novo (e.novo). */
+/* As ações do dia a dia ficam à vista; as raras, em "Mais opções". */
+function opcoesDe(e, s, trat) {
+  const est = (x, nome, volta) => '<button class="txt" data-estado="' + (s.estado === x ? '' : x) + '">' + (s.estado === x ? volta : nome) + '</button>';
+  const nome = '<button class="txt" data-nome>Corrigir nome</button>', ver = '<button class="txt" data-paciente="' + esc(simples(e.nome)) + '">Ver paciente</button>';
+  if (trat) return '<div class="extra">' + nome + est('ignorar', 'Remover tratamento', 'Mostrar na agenda') + ver + '</div>';
+  return '<div class="extra">' + (e.hora ? botaoZap(e).replace(/class="zap[^"]*"/, 'class="txt"').replace(/(Enviar|Repetir)<\/a>$/, 'WhatsApp</a>').replace(/<svg.*?<\/svg>/, '') : '') +
+    (e.hora && !e.repete ? '<button class="txt" data-remarcar>Remarcar</button>' : '') + est('faltou', 'Faltou', 'Afinal veio') + est('outro', 'É de outro médico', 'Afinal é minha') + '</div>' +
+    '<details' + (['isento', 'ignorar'].includes(s.estado) ? ' open' : '') + '><summary>Mais opções</summary><div class="extra">' + est('isento', 'Sem cobrança', 'Voltar a cobrar') + nome + ver + est('ignorar', 'Não é consulta', 'Mostrar na agenda') + '</div></details>';
+}
 function abrirConsulta(e) {
   const s = e.s, trat = e.chave.startsWith('trat:');
   // Sugere o último valor cobrado a este paciente e a última forma que usou.
@@ -566,10 +602,7 @@ function abrirConsulta(e) {
     '<fieldset><legend>Pagamento</legend><div class="seg">' + [['tudo', s.pago ? 'Pagou o resto' : 'Pagou tudo'], ['parte', 'Pagou parte'], ['nao', quitada ? 'Nada novo' : 'Ainda não']].map(x => '<label><input type="radio" name="como" value="' + x[0] + '"' + (x[0] === como ? ' checked' : '') + '>' + x[1] + '</label>').join('') + '</div></fieldset>' +
     '<label class="c" id="cparte">Recebido agora (€)<input id="frec" inputmode="decimal" autocomplete="off" placeholder="0"></label>' +
     '<div id="cpag">' + formas(ult ? ult.forma : '') + dataNota(hoje(), '') + '</div>' + erroP + '<button class="cheio" id="fok"></button></form>' +
-    (e.novo ? '' : '<div class="extra">' + (e.hora ? botaoZap(e).replace(/class="zap[^"]*"/, 'class="txt"').replace(/(Enviar|Repetir)<\/a>$/, 'WhatsApp</a>').replace(/<svg.*?<\/svg>/, '') : '') + (e.hora && !e.repete ? '<button class="txt" data-remarcar>Remarcar</button>' : '') + '<button class="txt" data-nome>Corrigir nome</button>' +
-      [['faltou', 'Faltou', 'Afinal veio'], ['isento', 'Sem cobrança', 'Voltar a cobrar'], ['outro', 'É de outro médico', 'Afinal é minha'], ['ignorar', trat ? 'Remover tratamento' : 'Não é consulta', 'Mostrar na agenda']].filter(x => !trat || x[0] === 'ignorar')
-        .map(x => '<button class="txt" data-estado="' + (s.estado === x[0] ? '' : x[0]) + '">' + (s.estado === x[0] ? x[2] : x[1]) + '</button>').join('') +
-      '<button class="txt" data-paciente="' + esc(simples(e.nome)) + '">Ver paciente</button></div>');
+    (e.novo ? '' : opcoesDe(e, s, trat));
   ajustarForm(); mostrar();
 }
 /* Mostra só os campos precisos e diz no botão o que vai ser gravado. */
@@ -635,18 +668,27 @@ function abrirNome() {
 function lerEuros(t) {
   t = t.replace(/[€\s]/g, '');
   if (!t) return null;
-  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  t = t.replace(/[.,]$/, '');
+  if (t.lastIndexOf('.') > t.lastIndexOf(',') && t.includes(',')) t = t.replace(/,/g, '');
+  else if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
   else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
   if (!/^\d+(\.\d{1,2})?$/.test(t)) throw new Error('Escreva o valor só com números, por exemplo 80 ou 80,50.');
   return Number(t);
 }
-function avisar(texto, desfazer) {
+const falhar = e => avisar(typeof e === 'string' ? e : erroDe(e), null, null, true);
+function avisar(texto, desfazer, seguinte, erro) {
   clearTimeout(tempoAviso);
-  $('aviso').innerHTML = '<span>' + esc(texto) + '</span>';
+  $('aviso').innerHTML = (erro ? '' : CERTO) + '<span>' + esc(texto) + '</span>';
   if (desfazer) {
     const b = document.createElement('button');
     b.textContent = 'Desfazer';
-    b.onclick = () => { b.disabled = true; desfazer().then(() => avisar('Desfeito'), e => avisar(erroDe(e))); };
+    b.onclick = () => { b.disabled = true; desfazer().then(() => avisar('Desfeito'), e => falhar(e)); };
+    $('aviso').append(b);
+  }
+  if (seguinte) {
+    const b = document.createElement('button');
+    b.textContent = 'Seguinte';
+    b.onclick = () => { $('aviso').hidden = true; const e = achar(seguinte); if (e) abrirConsulta(e); };
     $('aviso').append(b);
   }
   $('aviso').hidden = false;
@@ -658,9 +700,11 @@ const erroDe = e => e && e.message ? e.message.replace(/^(Error|Exception):\s*/,
 async function enviar(fn) {
   const bts = [...$('folha').querySelectorAll('button:not([data-fechar])')];
   bts.forEach(b => b.disabled = true);
+  const ok = $('folha').querySelector('form .cheio'), rotulo = ok && ok.textContent;
+  if (ok) { ok.textContent = 'A guardar…'; ok.classList.add('ocupado'); }
   try { const seguir = await fn(); if (seguir) seguir(); else $('dlg').close(); }
-  catch (e) { if ($('ferro')) $('ferro').textContent = erroDe(e); else avisar(erroDe(e)); }
-  finally { bts.forEach(b => b.disabled = false); }
+  catch (e) { if ($('ferro')) $('ferro').textContent = erroDe(e); else falhar(e); }
+  finally { bts.forEach(b => b.disabled = false); if (ok) { ok.textContent = rotulo; ok.classList.remove('ocupado'); } }
 }
 async function gravar(nome, ...args) {
   versao++;
@@ -694,7 +738,10 @@ const envios = {
     if (como === 'tudo' && rec <= 0 && valor > 0) throw new Error('Este valor já está todo pago.');
     const pagamento = rec > 0 ? { id, valor: rec / 100, ...escolhas() } : null;
     await guardarFicha(e, { valor, estado: '', pagamento, ...(trat ? { descricao: $('fdesc').value.trim() } : {}) });
-    if (pagamento) avisar(euros(rec) + ' registado', () => gravar('anular', id, true)); else avisar('Valor guardado');
+    // Depois de guardar, oferece logo a próxima consulta por registar.
+    const faltam = consultas().filter(x => x.data.startsWith(mes()) && x.s.tipo === 'registar').sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
+    const prox = !trat && faltam[0] ? faltam[0].chave : null, fim = !trat && e.s.tipo === 'registar' && !prox ? '. Tudo em dia!' : '';
+    if (pagamento) avisar(euros(rec) + ' registado' + fim, () => gravar('anular', id, true), prox); else avisar('Valor guardado' + fim, null, prox);
   },
   async fp() {
     const v = lerEuros($('frec').value);
@@ -747,7 +794,7 @@ async function atualizar() {
     render();
   } catch (e) {
     if (n !== pedido) return;
-    if (eventos) avisar('Não foi possível atualizar. ' + erroDe(e));
+    if (eventos) falhar('Não foi possível atualizar. ' + erroDe(e));
     else {
       $('lista').innerHTML = '<div class="vazio"><p>' + esc(erroDe(e)) + '</p><button class="txt" id="denovo">Tentar de novo</button></div>';
       $('denovo').onclick = atualizar;
@@ -757,7 +804,7 @@ async function atualizar() {
 function irPara(d, recarregar) {
   const outro = d.slice(0, 7) !== mes();
   dia = d;
-  if (outro) { eventos = null; $('lista').innerHTML = '<p class="vazio">A carregar a agenda…</p>'; }
+  if (outro) { eventos = null; $('lista').innerHTML = ESPERA; }
   render();
   if (outro || recarregar) atualizar();
 }
@@ -786,16 +833,20 @@ const ACOES = {
 };
 $('conta').onclick = abrirConta;
 $('busca').oninput = render;
-$('dlg').addEventListener('input', () => { ajustarForm(); verModelo(); });
+/* Um toque fora da ficha não apaga o que já se escreveu. */
+let sujo = false;
+const porGuardar = () => { if (sujo && $('ferro')) $('ferro').textContent = 'Ainda não guardou. Para sair sem guardar, toque em Fechar.'; return sujo; };
+$('dlg').addEventListener('cancel', ev => { if (porGuardar()) ev.preventDefault(); });
+$('dlg').addEventListener('input', () => { sujo = true; ajustarForm(); verModelo(); });
 document.addEventListener('click', ev => {
   const z = ev.target.closest('[data-zap]');
   if (z) { // o link abre o WhatsApp; aqui só se regista quem abriu
     const e = achar(z.dataset.zap), lista = aberta && aberta.tipo === 'mensagens';
-    gravar('mensagemAberta', chaveMsg(e), e.nome).then(() => { if (lista && aberta && aberta.tipo === 'mensagens' && $('dlg').open) { const y = $('dlg').scrollTop; abrirMensagens(); $('dlg').scrollTop = y; } }, x => avisar(erroDe(x)));
+    gravar('mensagemAberta', chaveMsg(e), e.nome).then(() => { if (lista && aberta && aberta.tipo === 'mensagens' && $('dlg').open) { const y = $('dlg').scrollTop; abrirMensagens(); $('dlg').scrollTop = y; } }, x => falhar(x));
     return;
   }
   const b = ev.target.closest('button');
-  if (!b) { if (ev.target === $('dlg')) $('dlg').close(); return; }
+  if (!b) { if (ev.target === $('dlg') && !porGuardar()) $('dlg').close(); return; }
   const d = b.dataset;
   if (b.id !== 'mais') abrirMenu(false);
   if (d.acao) ACOES[d.acao]();
